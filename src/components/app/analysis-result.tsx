@@ -1,11 +1,12 @@
 "use client";
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Sun, Moon, ShoppingBag, User, CheckCircle, RotateCcw } from 'lucide-react';
+import { Sun, Moon, ShoppingBag, User, CheckCircle, RotateCcw, ExternalLink } from 'lucide-react';
 import type { AnalyzeSkinAndGenerateRoutineOutput } from '@/ai/flows/analyze-skin-and-generate-routine';
 import { PlaceHolderImages, type ImagePlaceholder } from '@/lib/placeholder-images';
 
@@ -150,22 +151,29 @@ export function AnalysisResult({ result, onReset }: Props) {
         </CardHeader>
         <CardContent>
             <p className="text-sm font-medium text-muted-foreground mb-4">For your skin:</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {result.productRecommendations.map((product, index) => {
-                    const productImage = getProductImage(product);
+                    const productImage = getProductImage(product.name);
                     return (
-                        <div key={index} className="flex items-center text-left gap-4 p-3 rounded-lg border bg-secondary/30 hover:bg-secondary/50 transition-colors">
-                            <div className="relative w-20 h-20 rounded-md overflow-hidden border bg-secondary shrink-0">
-                                <Image 
-                                    src={productImage.imageUrl} 
-                                    alt={productImage.description} 
-                                    fill
-                                    sizes="80px"
-                                    className="object-cover"
-                                    data-ai-hint={productImage.imageHint}
-                                />
+                        <div key={index} className="flex flex-col text-left gap-4 p-4 rounded-lg border bg-secondary/30 hover:bg-secondary/50 transition-colors group">
+                            <div className="flex items-start gap-4">
+                                <div className="relative w-16 h-16 rounded-md overflow-hidden border bg-secondary shrink-0">
+                                    <Image 
+                                        src={productImage.imageUrl} 
+                                        alt={productImage.description} 
+                                        fill
+                                        sizes="64px"
+                                        className="object-cover"
+                                        data-ai-hint={productImage.imageHint}
+                                    />
+                                </div>
+                                <p className="text-sm font-medium flex-1">{product.name}</p>
                             </div>
-                            <p className="text-sm font-medium">{product}</p>
+                            <Button asChild size="sm" className="w-full">
+                                <Link href={product.url} target="_blank">
+                                    Buy Now <ExternalLink className="ml-2 h-4 w-4" />
+                                </Link>
+                            </Button>
                         </div>
                     );
                 })}
@@ -174,22 +182,29 @@ export function AnalysisResult({ result, onReset }: Props) {
             {result.hasBeard && result.beardProductRecommendations && result.beardProductRecommendations.length > 0 && (
                 <>
                     <p className="text-sm font-medium text-muted-foreground my-4 pt-4 border-t">For your beard:</p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                         {result.beardProductRecommendations.map((product, index) => {
-                            const productImage = getProductImage(product);
+                            const productImage = getProductImage(product.name);
                             return (
-                                <div key={index} className="flex items-center text-left gap-4 p-3 rounded-lg border bg-secondary/30 hover:bg-secondary/50 transition-colors">
-                                    <div className="relative w-20 h-20 rounded-md overflow-hidden border bg-secondary shrink-0">
-                                        <Image 
-                                            src={productImage.imageUrl} 
-                                            alt={productImage.description} 
-                                            fill
-                                            sizes="80px"
-                                            className="object-cover"
-                                            data-ai-hint={productImage.imageHint}
-                                        />
+                                <div key={index} className="flex flex-col text-left gap-4 p-4 rounded-lg border bg-secondary/30 hover:bg-secondary/50 transition-colors group">
+                                    <div className="flex items-start gap-4">
+                                        <div className="relative w-16 h-16 rounded-md overflow-hidden border bg-secondary shrink-0">
+                                            <Image 
+                                                src={productImage.imageUrl} 
+                                                alt={productImage.description} 
+                                                fill
+                                                sizes="64px"
+                                                className="object-cover"
+                                                data-ai-hint={productImage.imageHint}
+                                            />
+                                        </div>
+                                        <p className="text-sm font-medium flex-1">{product.name}</p>
                                     </div>
-                                    <p className="text-sm font-medium">{product}</p>
+                                    <Button asChild size="sm" className="w-full">
+                                        <Link href={product.url} target="_blank">
+                                            Buy Now <ExternalLink className="ml-2 h-4 w-4" />
+                                        </Link>
+                                    </Button>
                                 </div>
                             );
                         })}
