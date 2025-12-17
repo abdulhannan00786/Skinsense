@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Sun, Moon, ShoppingBag, User, CheckCircle, RotateCcw, ExternalLink, Sparkles, ShieldCheck, ShieldOff } from 'lucide-react';
-import type { AnalyzeSkinAndGenerateRoutineOutput } from '@/ai/flows/analyze-skin-and-generate-routine';
+import type { AnalyzeSkinAndGenerateRoutineOutput } from '@/ai/schemas/skin-analysis';
 import { PlaceHolderImages, type ImagePlaceholder } from '@/lib/placeholder-images';
 
 interface Props {

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Header } from '@/components/app/header';
 import { SkinAnalysisForm } from '@/components/app/skin-analysis-form';
 import { AnalysisResult } from '@/components/app/analysis-result';
-import type { AnalyzeSkinAndGenerateRoutineOutput } from '@/ai/flows/analyze-skin-and-generate-routine';
+import type { AnalyzeSkinAndGenerateRoutineOutput } from '@/ai/schemas/skin-analysis';
 import { UserProfile } from '@/components/app/user-profile';
 
 export type Screen = 'form' | 'result' | 'profile';

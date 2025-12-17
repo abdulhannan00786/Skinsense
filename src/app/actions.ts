@@ -1,6 +1,7 @@
 'use server';
 
-import { analyzeSkinAndGenerateRoutine, type AnalyzeSkinAndGenerateRoutineInput } from '@/ai/flows/analyze-skin-and-generate-routine';
+import { analyzeSkinAndGenerateRoutine } from '@/ai/flows/analyze-skin-and-generate-routine';
+import type { AnalyzeSkinAndGenerateRoutineInput } from '@/ai/schemas/skin-analysis';
 
 export async function generateSkinCareRoutine(input: AnalyzeSkinAndGenerateRoutineInput) {
   try {
