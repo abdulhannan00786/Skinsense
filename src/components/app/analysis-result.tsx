@@ -49,6 +49,11 @@ function getProductImage(productName: string): ImagePlaceholder {
     return PlaceHolderImages.find(p => p.id === 'default-product')!;
 }
 
+function getShoppingUrl(productName: string): string {
+  const encodedProductName = encodeURIComponent(productName);
+  return `https://www.google.com/search?q=${encodedProductName}&tbm=shop`;
+}
+
 export function AnalysisResult({ result, onReset }: Props) {
   return (
     <div className="space-y-8">
@@ -154,6 +159,7 @@ export function AnalysisResult({ result, onReset }: Props) {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {result.productRecommendations.map((product, index) => {
                     const productImage = getProductImage(product.name);
+                    const shoppingUrl = getShoppingUrl(product.name);
                     return (
                         <div key={index} className="flex flex-col text-left gap-4 p-4 rounded-lg border bg-secondary/30 hover:bg-secondary/50 transition-colors group">
                             <div className="flex items-start gap-4">
@@ -170,7 +176,7 @@ export function AnalysisResult({ result, onReset }: Props) {
                                 <p className="text-sm font-medium flex-1">{product.name}</p>
                             </div>
                             <Button asChild size="sm" className="w-full">
-                                <Link href={product.url} target="_blank">
+                                <Link href={shoppingUrl} target="_blank">
                                     Buy Now <ExternalLink className="ml-2 h-4 w-4" />
                                 </Link>
                             </Button>
@@ -185,6 +191,7 @@ export function AnalysisResult({ result, onReset }: Props) {
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                         {result.beardProductRecommendations.map((product, index) => {
                             const productImage = getProductImage(product.name);
+                            const shoppingUrl = getShoppingUrl(product.name);
                             return (
                                 <div key={index} className="flex flex-col text-left gap-4 p-4 rounded-lg border bg-secondary/30 hover:bg-secondary/50 transition-colors group">
                                     <div className="flex items-start gap-4">
@@ -201,7 +208,7 @@ export function AnalysisResult({ result, onReset }: Props) {
                                         <p className="text-sm font-medium flex-1">{product.name}</p>
                                     </div>
                                     <Button asChild size="sm" className="w-full">
-                                        <Link href={product.url} target="_blank">
+                                        <Link href={shoppingUrl} target="_blank">
                                             Buy Now <ExternalLink className="ml-2 h-4 w-4" />
                                         </Link>
                                     </Button>
