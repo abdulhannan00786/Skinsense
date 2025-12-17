@@ -6,6 +6,9 @@ import type { AnalyzeSkinAndGenerateRoutineInput } from '@/ai/schemas/skin-analy
 export async function generateSkinCareRoutine(input: AnalyzeSkinAndGenerateRoutineInput) {
   try {
     const result = await analyzeSkinAndGenerateRoutine(input);
+    if (!result) {
+        return { success: false, error: 'The AI model returned an empty response. Please try a different photo.' };
+    }
     return { success: true, data: result };
   } catch (e) {
     console.error(e);
