@@ -1,7 +1,7 @@
 "use client";
 
 import Image from 'next/image';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -40,7 +40,7 @@ export function AnalysisResult({ result, onReset }: Props) {
       <Card>
         <CardHeader>
           <div className="flex items-center gap-4">
-            <div className="bg-secondary p-3 rounded-full">
+            <div className="bg-primary/10 p-3 rounded-full border border-primary/20">
                 <User className="h-6 w-6 text-primary" />
             </div>
             <div>
@@ -66,7 +66,7 @@ export function AnalysisResult({ result, onReset }: Props) {
       </Card>
 
       <div className="grid md:grid-cols-2 gap-8">
-        <Card>
+        <Card className="bg-card/50">
           <CardHeader>
             <div className="flex items-center gap-3">
               <Sun className="h-6 w-6 text-amber-500" />
@@ -84,10 +84,10 @@ export function AnalysisResult({ result, onReset }: Props) {
             </ul>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="bg-card/50">
           <CardHeader>
             <div className="flex items-center gap-3">
-              <Moon className="h-6 w-6 text-indigo-500" />
+              <Moon className="h-6 w-6 text-indigo-400" />
               <CardTitle className="font-headline text-2xl">Night Routine</CardTitle>
             </div>
           </CardHeader>
@@ -107,23 +107,23 @@ export function AnalysisResult({ result, onReset }: Props) {
       <Card>
         <CardHeader>
             <div className="flex items-center gap-3">
-              <ShoppingBag className="h-6 w-6 text-emerald-600" />
+              <ShoppingBag className="h-6 w-6 text-emerald-500" />
               <CardTitle className="font-headline text-2xl">Product Recommendations</CardTitle>
             </div>
           <CardDescription>Products tailored to your skin needs. These are suggestions and you should always patch-test new products.</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {result.productRecommendations.map((product, index) => {
                 const productImage = getProductImage(product);
                 return (
-                    <div key={index} className="flex flex-col items-center text-center gap-2">
-                        <div className="relative w-full aspect-square rounded-lg overflow-hidden border bg-secondary">
+                    <div key={index} className="flex items-center text-left gap-4 p-3 rounded-lg border bg-secondary/30 hover:bg-secondary/50 transition-colors">
+                        <div className="relative w-20 h-20 rounded-md overflow-hidden border bg-secondary shrink-0">
                             <Image 
                                 src={productImage.imageUrl} 
                                 alt={productImage.description} 
                                 fill
-                                sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 20vw"
+                                sizes="80px"
                                 className="object-cover"
                                 data-ai-hint={productImage.imageHint}
                             />

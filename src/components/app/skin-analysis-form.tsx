@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useState, useEffect } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import Image from 'next/image';
 import { generateSkinCareRoutine } from '@/app/actions';
 import type { AnalyzeSkinAndGenerateRoutineOutput } from '@/ai/flows/analyze-skin-and-generate-routine';
 
@@ -13,8 +14,10 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, AlertCircle } from 'lucide-react';
+import { Loader2, AlertCircle, Upload, Camera, Sparkles } from 'lucide-react';
 import { WebcamCapture } from './webcam-capture';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from '../ui/input';
 
 const skinConcerns = [
     { id: 'acne', label: 'Acne & Blemishes' },
@@ -30,7 +33,7 @@ const formSchema = z.object({
   skinConcerns: z.array(z.string()).refine((value) => value.some((item) => item), {
     message: 'You have to select at least one concern.',
   }),
-  photoDataUri: z.string({ required_error: 'A photo is required.' }),
+  photoDataUri: z.string({ required_error: 'A photo is required for analysis.' }),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -43,12 +46,33 @@ interface Props {
   error: string | null;
 }
 
+function PhotoPreview({ photoDataUri }: { photoDataUri: string | undefined }) {
+    if (!photoDataUri) return null;
+
+    return (
+        <div className="mt-4 relative w-full aspect-video rounded-lg overflow-hidden border-2 border-primary">
+             <Image src={photoDataUri} alt="Your photo" fill className="object-cover" />
+             <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                <div className="bg-primary/80 text-primary-foreground p-3 rounded-full">
+                    <Sparkles className="h-8 w-8" />
+                </div>
+             </div>
+        </div>
+    )
+}
+
 export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalysisError, isLoading, error }: Props) {
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       skinConcerns: [],
+      photoDataUri: '',
     },
+  });
+
+  const photoDataUri = useWatch({
+    control: form.control,
+    name: 'photoDataUri',
   });
 
   async function onSubmit(data: FormValues) {
@@ -68,12 +92,25 @@ export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalys
     }
   }
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        if (event.target?.result) {
+          form.setValue('photoDataUri', event.target.result as string, { shouldValidate: true });
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   return (
     <Card className="overflow-hidden border-primary/20 shadow-lg shadow-primary/10">
       <CardHeader className="bg-primary/5">
         <CardTitle className="font-headline text-3xl">Find Your Perfect Skincare</CardTitle>
         <CardDescription>
-            Tell us about your skin and take a clear, makeup-free photo of your face.
+            Just a few questions and a clear, makeup-free photo of your face is all we need.
         </CardDescription>
       </CardHeader>
       <CardContent className="p-6">
@@ -86,29 +123,14 @@ export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalys
           )}
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <div className="grid md:grid-cols-2 gap-8">
-                <div className="space-y-4">
-                    <FormField
-                        control={form.control}
-                        name="photoDataUri"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Facial Photo</FormLabel>
-                            <FormControl>
-                                <WebcamCapture onCapture={field.onChange} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                </div>
+            <div className="grid md:grid-cols-2 gap-8 items-start">
                 <div className="space-y-8">
                   <FormField
                     control={form.control}
                     name="skinType"
                     render={({ field }) => (
                       <FormItem className="space-y-3">
-                        <FormLabel>How would you describe your skin?</FormLabel>
+                        <FormLabel>1. How would you describe your skin?</FormLabel>
                         <FormControl>
                           <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
                             {['Oily', 'Dry', 'Combination', 'Normal', 'Sensitive'].map((type) => (
@@ -128,7 +150,7 @@ export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalys
                     name="skinConcerns"
                     render={() => (
                       <FormItem>
-                        <FormLabel>What are your main skin concerns?</FormLabel>
+                        <FormLabel>2. What are your main skin concerns?</FormLabel>
                         {skinConcerns.map((item) => (
                           <FormField
                             key={item.id}
@@ -156,17 +178,58 @@ export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalys
                     )}
                   />
                 </div>
+                <div className="space-y-4">
+                    <FormField
+                        control={form.control}
+                        name="photoDataUri"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>3. Provide a clear, makeup-free photo</FormLabel>
+                                <FormControl>
+                                  <Tabs defaultValue="camera">
+                                      <TabsList className="grid w-full grid-cols-2">
+                                          <TabsTrigger value="camera"><Camera className="mr-2" /> Webcam</TabsTrigger>
+                                          <TabsTrigger value="upload"><Upload className="mr-2" /> Upload</TabsTrigger>
+                                      </TabsList>
+                                      <TabsContent value="camera">
+                                        <WebcamCapture onCapture={(photo) => field.onChange(photo)} />
+                                      </TabsContent>
+                                      <TabsContent value="upload">
+                                        <div className="w-full aspect-video rounded-lg bg-secondary flex items-center justify-center relative overflow-hidden border-2 border-dashed">
+                                          <div className="text-center space-y-2 text-muted-foreground">
+                                            <Upload className="mx-auto h-8 w-8" />
+                                            <p>Drag & drop or click to upload</p>
+                                          </div>
+                                          <Input 
+                                            type="file" 
+                                            accept="image/*" 
+                                            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                                            onChange={handleFileChange}
+                                          />
+                                        </div>
+                                      </TabsContent>
+                                  </Tabs>
+                                </FormControl>
+                                <FormMessage />
+                                <PhotoPreview photoDataUri={photoDataUri} />
+                            </FormItem>
+                        )}
+                    />
+                </div>
             </div>
             
-            <div className="flex justify-end pt-4">
-                <Button type="submit" disabled={isLoading} size="lg">
+            <div className="flex justify-end pt-4 border-t">
+                <Button type="submit" disabled={isLoading || !photoDataUri} size="lg">
                     {isLoading ? (
                     <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                         Analyzing...
                     </>
                     ) : (
-                    'Analyze My Skin'
+                    <>
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        Analyze My Skin
+                    </>
                     )}
                 </Button>
             </div>
