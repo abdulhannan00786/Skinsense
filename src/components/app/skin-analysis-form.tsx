@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -31,7 +31,7 @@ const formSchema = z.object({
   skinConcerns: z.array(z.string()).refine((value) => value.some((item) => item), {
     message: 'You have to select at least one concern.',
   }),
-  photo: z.any().refine((file) => file instanceof File, 'A photo is required.'),
+  photo: z.instanceof(File, { message: 'A photo is required.' }).refine(file => file.size < 5 * 1024 * 1024, 'Photo must be less than 5MB.'),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -102,7 +102,7 @@ export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalys
                 <FormField
                     control={form.control}
                     name="photo"
-                    render={({ field: { onChange, ...rest } }) => (
+                    render={({ field: { onChange, value, ...rest } }) => (
                         <FormItem>
                         <FormLabel>Facial Photo</FormLabel>
                         <FormControl>
