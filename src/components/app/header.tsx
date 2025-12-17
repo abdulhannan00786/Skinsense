@@ -1,7 +1,8 @@
-import { Sparkles, User as UserIcon } from 'lucide-react';
+import { User as UserIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { Screen, User } from '@/app/page';
+import { Logo } from './logo';
 
 interface HeaderProps {
   onNavigate: (screen: Screen) => void;
@@ -21,12 +22,10 @@ export function Header({ onNavigate, user }: HeaderProps) {
     <header className="bg-card/80 backdrop-blur-sm border-b sticky top-0 z-10">
       <div className="container mx-auto px-4">
         <div className="flex justify-between items-center h-16">
-          <button onClick={() => onNavigate('form')} className="flex items-center gap-3 group">
-            <div className="bg-primary/10 p-2 rounded-lg border border-primary/20 group-hover:bg-primary/20 transition-colors">
-              <Sparkles className="h-6 w-6 text-primary" />
-            </div>
+          <button onClick={() => onNavigate('form')} className="flex items-center gap-2 group">
+            <Logo className="h-8 w-8" />
             <h1 className="text-2xl font-bold font-headline text-foreground tracking-tight">
-              SkinSense
+              Skin<span className="text-accent">Sense</span>
             </h1>
           </button>
           <Button variant="ghost" size="icon" onClick={() => onNavigate('profile')}>
