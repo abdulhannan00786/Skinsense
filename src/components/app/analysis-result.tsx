@@ -77,14 +77,16 @@ export function AnalysisResult({ result, onReset }: Props) {
                     <p className="text-sm font-medium text-muted-foreground">Skin Type</p>
                     <Badge variant="secondary" className="text-lg py-1 px-3 bg-primary/10 text-primary border border-primary/20">{skinType}</Badge>
                 </div>
-                <div>
-                    <p className="text-sm font-medium text-muted-foreground">Main Concerns</p>
-                    <div className="flex flex-wrap gap-2 mt-1">
-                        {mainConcerns.map((concern) => (
-                            <Badge key={concern} variant="outline">{concern}</Badge>
-                        ))}
+                {mainConcerns && mainConcerns.length > 0 && (
+                    <div>
+                        <p className="text-sm font-medium text-muted-foreground">Main Concerns</p>
+                        <div className="flex flex-wrap gap-2 mt-1">
+                            {mainConcerns.map((concern) => (
+                                <Badge key={concern} variant="outline">{concern}</Badge>
+                            ))}
+                        </div>
                     </div>
-                </div>
+                )}
                 <div>
                     <p className="text-sm font-medium text-muted-foreground">Overall Health Score</p>
                     <div className="flex items-baseline gap-2">
@@ -93,14 +95,16 @@ export function AnalysisResult({ result, onReset }: Props) {
                     </div>
                 </div>
             </div>
-            <div className="grid md:grid-cols-3 gap-4 pt-4 border-t">
-                {Object.entries(severityLevels).map(([concern, level]) => (
-                    <div key={concern}>
-                        <p className="text-sm font-medium capitalize">{concern}</p>
-                        <Badge variant={level === 'high' ? 'destructive' : level === 'medium' ? 'secondary' : 'default'} className="mt-1 capitalize">{level}</Badge>
-                    </div>
-                ))}
-            </div>
+            {severityLevels && (
+                <div className="grid md:grid-cols-3 gap-4 pt-4 border-t">
+                    {Object.entries(severityLevels).map(([concern, level]) => (
+                        <div key={concern}>
+                            <p className="text-sm font-medium capitalize">{concern}</p>
+                            <Badge variant={level === 'high' ? 'destructive' : level === 'medium' ? 'secondary' : 'default'} className="mt-1 capitalize">{level}</Badge>
+                        </div>
+                    ))}
+                </div>
+            )}
         </CardContent>
       </Card>
 
