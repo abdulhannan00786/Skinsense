@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Sun, Moon, ShoppingBag, User, CheckCircle, RotateCcw, ExternalLink } from 'lucide-react';
+import { Sun, Moon, ShoppingBag, User, CheckCircle, RotateCcw, ExternalLink, Sparkles, ShieldCheck, ShieldOff } from 'lucide-react';
 import type { AnalyzeSkinAndGenerateRoutineOutput } from '@/ai/flows/analyze-skin-and-generate-routine';
 import { PlaceHolderImages, type ImagePlaceholder } from '@/lib/placeholder-images';
 
@@ -55,6 +55,8 @@ function getShoppingUrl(productName: string): string {
 }
 
 export function AnalysisResult({ result, onReset }: Props) {
+  const { skinType, mainConcerns, severityLevels, skinHealthScore, recommendedIngredients, ingredientsToAvoid } = result;
+
   return (
     <div className="space-y-8">
       <Card>
@@ -69,20 +71,66 @@ export function AnalysisResult({ result, onReset }: Props) {
             </div>
           </div>
         </CardHeader>
-        <CardContent className="flex flex-wrap gap-4 items-center">
-            <div>
-                <p className="text-sm font-medium text-muted-foreground">Skin Type</p>
-                <Badge variant="secondary" className="text-lg py-1 px-3 bg-primary/10 text-primary border border-primary/20">{result.skinType}</Badge>
-            </div>
-            <div>
-                <p className="text-sm font-medium text-muted-foreground">Main Concerns</p>
-                <div className="flex flex-wrap gap-2 mt-1">
-                    {result.skinConcerns.map((concern) => (
-                        <Badge key={concern} variant="outline">{concern}</Badge>
-                    ))}
+        <CardContent className="space-y-4">
+            <div className="flex flex-wrap gap-4 items-center">
+                <div>
+                    <p className="text-sm font-medium text-muted-foreground">Skin Type</p>
+                    <Badge variant="secondary" className="text-lg py-1 px-3 bg-primary/10 text-primary border border-primary/20">{skinType}</Badge>
+                </div>
+                <div>
+                    <p className="text-sm font-medium text-muted-foreground">Main Concerns</p>
+                    <div className="flex flex-wrap gap-2 mt-1">
+                        {mainConcerns.map((concern) => (
+                            <Badge key={concern} variant="outline">{concern}</Badge>
+                        ))}
+                    </div>
+                </div>
+                <div>
+                    <p className="text-sm font-medium text-muted-foreground">Overall Health Score</p>
+                    <div className="flex items-baseline gap-2">
+                        <span className="text-2xl font-bold text-primary">{skinHealthScore}</span>
+                        <span className="text-sm text-muted-foreground">/ 100</span>
+                    </div>
                 </div>
             </div>
+            <div className="grid md:grid-cols-3 gap-4 pt-4 border-t">
+                {Object.entries(severityLevels).map(([concern, level]) => (
+                    <div key={concern}>
+                        <p className="text-sm font-medium capitalize">{concern}</p>
+                        <Badge variant={level === 'high' ? 'destructive' : level === 'medium' ? 'secondary' : 'default'} className="mt-1 capitalize">{level}</Badge>
+                    </div>
+                ))}
+            </div>
         </CardContent>
+      </Card>
+
+      <Card>
+          <CardHeader>
+              <div className="flex items-center gap-3">
+                  <Sparkles className="h-6 w-6 text-amber-400" />
+                  <CardTitle className="font-headline text-2xl">Ingredient Intel</CardTitle>
+              </div>
+          </CardHeader>
+          <CardContent className="grid md:grid-cols-2 gap-6">
+              <div>
+                  <h4 className="flex items-center gap-2 font-semibold text-emerald-400 mb-3">
+                      <ShieldCheck className="h-5 w-5"/>
+                      Recommended Ingredients
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                      {recommendedIngredients.map(ing => <Badge key={ing} variant="outline">{ing}</Badge>)}
+                  </div>
+              </div>
+              <div>
+                  <h4 className="flex items-center gap-2 font-semibold text-rose-400 mb-3">
+                      <ShieldOff className="h-5 w-5"/>
+                      Ingredients to Avoid
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                      {ingredientsToAvoid.map(ing => <Badge key={ing} variant="outline" className="border-rose-400/50 text-rose-400">{ing}</Badge>)}
+                  </div>
+              </div>
+          </CardContent>
       </Card>
 
       <div className="grid md:grid-cols-2 gap-8">

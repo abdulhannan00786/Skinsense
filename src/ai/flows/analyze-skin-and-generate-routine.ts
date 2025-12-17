@@ -33,16 +33,26 @@ const SkinMetricsSchema = z.object({
     wrinkles: z.number().min(0).max(100).describe('A score from 0 to 100 indicating the severity of wrinkles and aging signs.'),
 });
 
+const SeverityLevelsSchema = z.object({
+    acne: z.enum(['low', 'medium', 'high']).describe('The severity level of acne.'),
+    redness: z.enum(['low', 'medium', 'high']).describe('The severity level of redness.'),
+    pigmentation: z.enum(['low', 'medium', 'high']).describe('The severity level of pigmentation.'),
+});
+
 const AnalyzeSkinAndGenerateRoutineOutputSchema = z.object({
   skinType: z.string().describe('The identified skin type of the user (e.g., Oily, Dry, Combination, Normal, Sensitive).'),
-  skinConcerns: z.array(z.string()).describe('A list of the primary skin concerns identified (e.g., Acne, Redness, Aging).'),
-  skinMetrics: SkinMetricsSchema.describe('A detailed breakdown of various skin metrics, each scored from 0 to 100.'),
+  mainConcerns: z.array(z.string()).describe('A list of the primary skin concerns identified (e.g., Acne, Redness, Aging).'),
+  severityLevels: SeverityLevelsSchema.describe('An object indicating the severity (low, medium, high) of key skin concerns.'),
+  skinHealthScore: z.number().min(0).max(100).describe('An overall skin health score from 0 to 100, where 100 is perfectly healthy.'),
+  recommendedIngredients: z.array(z.string()).describe('A list of ingredients that are beneficial for the user\'s skin.'),
+  ingredientsToAvoid: z.array(z.string()).describe('A list of ingredients that the user should avoid.'),
   morningRoutine: z.array(z.string()).describe('A list of steps for the personalized morning skincare routine.'),
   nightRoutine: z.array(z.string()).describe('A list of steps for the personalized night skincare routine.'),
   productRecommendations: z.array(ProductRecommendationSchema).describe('A wide variety of recommended skincare products for the user based on their skin type and concerns.'),
   hasBeard: z.boolean().describe('Whether the user has a beard.'),
   beardRoutine: z.array(z.string()).optional().describe('A list of steps for a personalized beard care routine. Only provide if a beard is detected.'),
   beardProductRecommendations: z.array(ProductRecommendationSchema).optional().describe('A wide variety of recommended beard care products (e.g., beard oil, balm, wash). Only provide if a beard is detected.'),
+  skinMetrics: SkinMetricsSchema.describe('A detailed breakdown of various skin metrics, each scored from 0 to 100.'),
 });
 export type AnalyzeSkinAndGenerateRoutineOutput = z.infer<typeof AnalyzeSkinAndGenerateRoutineOutputSchema>;
 
@@ -54,14 +64,16 @@ const prompt = ai.definePrompt({
   name: 'analyzeSkinAndGenerateRoutinePrompt',
   input: {schema: AnalyzeSkinAndGenerateRoutineInputSchema},
   output: {schema: AnalyzeSkinAndGenerateRoutineOutputSchema},
-  prompt: `You are an AI dermatology expert. Analyze the user's skin from the provided facial photo.
+  prompt: `You are an AI dermatology expert. Analyze the uploaded facial image in detail.
 
 Facial Photo: {{media url=photoDataUri}}
 
-1.  **Skin Analysis**: 
-    - Determine the user's primary skin type (Oily, Dry, Combination, Normal, Sensitive).
-    - Identify the main skin concerns (e.g., Acne, Redness, Aging).
-    - Provide a detailed analysis of the skin metrics. Each metric must be a score from 0 to 100, where 0 is no issue and 100 is very severe. The metrics are: acne, redness, oiliness, dryness, pigmentation, and wrinkles.
+1. **Skin Analysis**: 
+    - Identify the user's skin type (oily, dry, combination, sensitive, normal).
+    - Detect the main concerns: acne presence, dark spots, pigmentation, redness, oiliness, dryness levels, pore visibility, fine lines, or wrinkles.
+    - Determine the severity (low, medium, high) for acne, redness, and pigmentation.
+    - Calculate an overall skin health score from 0-100 (where 100 is best).
+    - Based on the analysis, list recommended ingredients and ingredients to avoid.
 
 2.  **Skincare Routine**: Generate a personalized morning and night skincare routine with specific steps.
 
@@ -71,7 +83,7 @@ Facial Photo: {{media url=photoDataUri}}
 
 5.  **Beard Care (if applicable)**: If a beard is detected, provide a simple daily beard care routine and recommend a variety of relevant products like beard oil, balm, or wash. For each product, provide its name and a direct purchase URL. If no beard is present, leave 'beardRoutine' and 'beardProductRecommendations' empty.
 
-Output the results in the specified JSON format. Ensure all fields in the schema are populated correctly.`,
+Ensure the analysis is realistic, safe, and dermatology-friendly. Output the results in the specified JSON format. Ensure all fields in the schema are populated correctly.`,
 });
 
 const analyzeSkinAndGenerateRoutineFlow = ai.defineFlow(

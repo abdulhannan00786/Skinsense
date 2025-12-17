@@ -23,7 +23,12 @@ export default function Home() {
   const [user, setUser] = useState<User | null>(null);
 
   const handleAnalysisComplete = (result: AnalyzeSkinAndGenerateRoutineOutput) => {
-    setAnalysisResult(result);
+    // Rename skinConcerns to mainConcerns for consistency
+    const formattedResult = { ...result, mainConcerns: result.skinConcerns };
+    // @ts-ignore
+    delete formattedResult.skinConcerns;
+    setAnalysisResult(formattedResult as unknown as AnalyzeSkinAndGenerateRoutineOutput);
+
     setIsLoading(false);
     setScreen('result');
   };
