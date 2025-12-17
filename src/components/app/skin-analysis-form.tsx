@@ -87,19 +87,21 @@ export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalys
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             <div className="grid md:grid-cols-2 gap-8">
-                <FormField
-                    control={form.control}
-                    name="photoDataUri"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Facial Photo</FormLabel>
-                        <FormControl>
-                            <WebcamCapture onCapture={field.onChange} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
+                <div className="space-y-4">
+                    <FormField
+                        control={form.control}
+                        name="photoDataUri"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Facial Photo</FormLabel>
+                            <FormControl>
+                                <WebcamCapture onCapture={field.onChange} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </div>
                 <div className="space-y-8">
                   <FormField
                     control={form.control}

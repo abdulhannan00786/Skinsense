@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Camera, RefreshCcw, Check, VideoOff } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 interface WebcamCaptureProps {
   onCapture: (imageDataUrl: string) => void;
@@ -15,8 +16,17 @@ export function WebcamCapture({ onCapture }: WebcamCaptureProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [photo, setPhoto] = useState<string | null>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isClient) {
+      return;
+    }
+
     const getCameraPermission = async () => {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         setHasCameraPermission(false);
@@ -54,7 +64,7 @@ export function WebcamCapture({ onCapture }: WebcamCaptureProps) {
         stream.getTracks().forEach(track => track.stop());
       }
     };
-  }, [toast]);
+  }, [isClient, toast]);
 
   const capturePhoto = useCallback(() => {
     if (videoRef.current) {
@@ -63,6 +73,9 @@ export function WebcamCapture({ onCapture }: WebcamCaptureProps) {
       canvas.height = videoRef.current.videoHeight;
       const context = canvas.getContext('2d');
       if (context) {
+        // Flip the image horizontally
+        context.translate(canvas.width, 0);
+        context.scale(-1, 1);
         context.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
         const dataUrl = canvas.toDataURL('image/jpeg');
         setPhoto(dataUrl);
@@ -80,15 +93,16 @@ export function WebcamCapture({ onCapture }: WebcamCaptureProps) {
     setPhoto(null);
   };
 
+  if (!isClient) {
+    return (
+        <div className="w-full aspect-video rounded-lg bg-secondary flex items-center justify-center relative overflow-hidden text-muted-foreground">
+            Loading Camera...
+        </div>
+    );
+  }
+
   return (
     <div className="w-full aspect-video rounded-lg bg-secondary flex items-center justify-center relative overflow-hidden">
-      {hasCameraPermission === false && (
-        <div className="flex flex-col items-center gap-2 text-muted-foreground">
-            <VideoOff className="h-10 w-10" />
-            <p className="text-center">Camera access is required. <br />Please enable it in your browser settings.</p>
-        </div>
-      )}
-
       {photo ? (
         <div className="w-full h-full relative">
           <Image src={photo} alt="Captured photo" fill className="object-cover" />
@@ -105,7 +119,17 @@ export function WebcamCapture({ onCapture }: WebcamCaptureProps) {
         </div>
       ) : (
         <>
-            <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
+            <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline style={{ transform: 'scaleX(-1)' }} />
+            {hasCameraPermission === false && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center bg-black/50">
+                    <Alert variant="destructive" className="w-auto">
+                        <AlertTitle className="flex items-center gap-2"><VideoOff className="h-5 w-5" />Camera Not Available</AlertTitle>
+                        <AlertDescription>
+                            Camera access is required. Please enable it in your browser settings and refresh the page.
+                        </AlertDescription>
+                    </Alert>
+                </div>
+            )}
             {hasCameraPermission && (
                 <div className="absolute bottom-4">
                     <Button size="icon" onClick={capturePhoto} className="h-14 w-14 rounded-full">
