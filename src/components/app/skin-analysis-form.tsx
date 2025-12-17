@@ -12,11 +12,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, AlertCircle, Upload, Camera, Sparkles } from 'lucide-react';
+import { Loader2, AlertCircle, Upload, Camera } from 'lucide-react';
 import { WebcamCapture } from './webcam-capture';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from '../ui/input';
 import { Progress } from '../ui/progress';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const formSchema = z.object({
   photoDataUri: z.string().min(1, 'A photo is required for analysis.'),
@@ -33,6 +34,7 @@ interface Props {
 }
 
 export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalysisError, isLoading, error }: Props) {
+  const isMobile = useIsMobile();
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -45,14 +47,9 @@ export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalys
     name: 'photoDataUri',
   });
 
-  const handlePhotoProvided = async (photoUri: string) => {
+  const handlePhotoProvided = (photoUri: string) => {
     form.setValue('photoDataUri', photoUri, { shouldValidate: true });
-    
-    // Check if the form is valid before submitting
-    const isValid = await form.trigger();
-    if(isValid) {
-      onSubmit({ photoDataUri: photoUri });
-    }
+    form.handleSubmit(onSubmit)();
   };
 
   async function onSubmit(data: FormValues) {
@@ -125,7 +122,7 @@ export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalys
                     <FormItem>
                         <FormLabel>Provide a clear, makeup-free photo</FormLabel>
                         <FormControl>
-                          <Tabs defaultValue="camera">
+                          <Tabs defaultValue={isMobile ? 'camera' : 'upload'}>
                               <TabsList className="grid w-full grid-cols-2">
                                   <TabsTrigger value="camera"><Camera className="mr-2 h-4 w-4" /> Webcam</TabsTrigger>
                                   <TabsTrigger value="upload"><Upload className="mr-2 h-4 w-4" /> Upload</TabsTrigger>
@@ -155,7 +152,7 @@ export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalys
             />
             {error && (
                 <div className="flex justify-end pt-4 border-t">
-                    <Button onClick={() => form.reset()} type="button" variant="outline">
+                    <Button onClick={() => { form.reset(); onAnalysisError(''); }} type="button" variant="outline">
                         Try Again
                     </Button>
                 </div>
