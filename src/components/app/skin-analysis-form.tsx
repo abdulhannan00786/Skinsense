@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -81,14 +81,14 @@ export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalys
   }
 
   return (
-    <Card className="overflow-hidden">
-      <CardHeader>
+    <Card className="overflow-hidden border-primary/20 shadow-lg shadow-primary/10">
+      <CardHeader className="bg-primary/5">
         <CardTitle className="font-headline text-3xl">Find Your Perfect Skincare</CardTitle>
         <CardDescription>
             Tell us about your skin and upload a clear, makeup-free photo of your face.
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-6">
         {error && (
             <Alert variant="destructive" className="mb-6">
               <AlertCircle className="h-4 w-4" />
@@ -98,7 +98,7 @@ export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalys
           )}
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <div className="space-y-6">
+            <div className="grid md:grid-cols-2 gap-8">
                 <FormField
                     control={form.control}
                     name="photo"
@@ -134,62 +134,64 @@ export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalys
                         </FormItem>
                     )}
                 />
-                <FormField
-                  control={form.control}
-                  name="skinType"
-                  render={({ field }) => (
-                    <FormItem className="space-y-3">
-                      <FormLabel>How would you describe your skin?</FormLabel>
-                      <FormControl>
-                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
-                          {['Oily', 'Dry', 'Combination', 'Normal', 'Sensitive'].map((type) => (
-                              <FormItem key={type} className="flex items-center space-x-3 space-y-0">
-                                <FormControl><RadioGroupItem value={type} /></FormControl>
-                                <FormLabel className="font-normal">{type}</FormLabel>
+                <div className="space-y-8">
+                  <FormField
+                    control={form.control}
+                    name="skinType"
+                    render={({ field }) => (
+                      <FormItem className="space-y-3">
+                        <FormLabel>How would you describe your skin?</FormLabel>
+                        <FormControl>
+                          <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
+                            {['Oily', 'Dry', 'Combination', 'Normal', 'Sensitive'].map((type) => (
+                                <FormItem key={type} className="flex items-center space-x-3 space-y-0">
+                                  <FormControl><RadioGroupItem value={type} /></FormControl>
+                                  <FormLabel className="font-normal">{type}</FormLabel>
+                                </FormItem>
+                            ))}
+                          </RadioGroup>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="skinConcerns"
+                    render={() => (
+                      <FormItem>
+                        <FormLabel>What are your main skin concerns?</FormLabel>
+                        {skinConcerns.map((item) => (
+                          <FormField
+                            key={item.id}
+                            control={form.control}
+                            name="skinConcerns"
+                            render={({ field }) => (
+                              <FormItem key={item.id} className="flex flex-row items-start space-x-3 space-y-0">
+                                <FormControl>
+                                  <Checkbox
+                                    checked={field.value?.includes(item.label)}
+                                    onCheckedChange={(checked) => {
+                                      return checked
+                                        ? field.onChange([...(field.value || []), item.label])
+                                        : field.onChange(field.value?.filter((value) => value !== item.label));
+                                    }}
+                                  />
+                                </FormControl>
+                                <FormLabel className="font-normal">{item.label}</FormLabel>
                               </FormItem>
-                          ))}
-                        </RadioGroup>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="skinConcerns"
-                  render={() => (
-                    <FormItem>
-                      <FormLabel>What are your main skin concerns?</FormLabel>
-                      {skinConcerns.map((item) => (
-                        <FormField
-                          key={item.id}
-                          control={form.control}
-                          name="skinConcerns"
-                          render={({ field }) => (
-                            <FormItem key={item.id} className="flex flex-row items-start space-x-3 space-y-0">
-                              <FormControl>
-                                <Checkbox
-                                  checked={field.value?.includes(item.label)}
-                                  onCheckedChange={(checked) => {
-                                    return checked
-                                      ? field.onChange([...(field.value || []), item.label])
-                                      : field.onChange(field.value?.filter((value) => value !== item.label));
-                                  }}
-                                />
-                              </FormControl>
-                              <FormLabel className="font-normal">{item.label}</FormLabel>
-                            </FormItem>
-                          )}
-                        />
-                      ))}
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                            )}
+                          />
+                        ))}
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
             </div>
             
             <div className="flex justify-end pt-4">
-                <Button type="submit" disabled={isLoading}>
+                <Button type="submit" disabled={isLoading} size="lg">
                     {isLoading ? (
                     <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
