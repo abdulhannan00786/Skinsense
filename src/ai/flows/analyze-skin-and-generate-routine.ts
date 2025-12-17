@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview Analyzes skin type and concerns based on uploaded photo and questionnaire data, and generates personalized skincare routine recommendations.
+ * @fileOverview Analyzes skin type and concerns based on uploaded photo and generates personalized skincare routine recommendations.
  *
  * - analyzeSkinAndGenerateRoutine - A function that handles the skin analysis and routine generation process.
  * - AnalyzeSkinAndGenerateRoutineInput - The input type for the analyzeSkinAndGenerateRoutine function.
@@ -16,7 +16,6 @@ const AnalyzeSkinAndGenerateRoutineInputSchema = z.object({
     .describe(
       "A facial photo of the user, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
-  questionnaireData: z.string().describe('The questionnaire data provided by the user.'),
 });
 export type AnalyzeSkinAndGenerateRoutineInput = z.infer<typeof AnalyzeSkinAndGenerateRoutineInputSchema>;
 
@@ -37,12 +36,11 @@ const prompt = ai.definePrompt({
   name: 'analyzeSkinAndGenerateRoutinePrompt',
   input: {schema: AnalyzeSkinAndGenerateRoutineInputSchema},
   output: {schema: AnalyzeSkinAndGenerateRoutineOutputSchema},
-  prompt: `You are an AI skincare expert. Analyze the user's skin type and concerns based on the provided facial photo and questionnaire data. Generate personalized morning and night skincare routines and suggest relevant product recommendations.
+  prompt: `You are an AI skincare expert. Analyze the user's skin type and concerns based on the provided facial photo. Generate personalized morning and night skincare routines and suggest relevant product recommendations.
 
 Facial Photo: {{media url=photoDataUri}}
-Questionnaire Data: {{{questionnaireData}}}
 
-Based on the photo and questionnaire, determine the user's skin type and any skin concerns such as acne, dryness, oiliness, pigmentation, and aging. Then, generate a personalized morning and night skincare routine with specific steps and suggest skincare products that would be beneficial for their skin type and concerns.
+Based on the photo, determine the user's skin type and any skin concerns such as acne, dryness, oiliness, pigmentation, and aging. Then, generate a personalized morning and night skincare routine with specific steps and suggest skincare products that would be beneficial for their skin type and concerns.
 
 Output the skin type, skin concerns, morning routine, night routine, and product recommendations in the specified JSON format.`,
 });
