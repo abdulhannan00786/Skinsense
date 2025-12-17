@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import Image from 'next/image';
 import { generateSkinCareRoutine } from '@/app/actions';
 import type { AnalyzeSkinAndGenerateRoutineOutput } from '@/ai/flows/analyze-skin-and-generate-routine';
 
@@ -13,9 +12,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, AlertCircle, UploadCloud } from 'lucide-react';
+import { Loader2, AlertCircle } from 'lucide-react';
+import { WebcamCapture } from './webcam-capture';
 
 const skinConcerns = [
     { id: 'acne', label: 'Acne & Blemishes' },
@@ -31,7 +30,7 @@ const formSchema = z.object({
   skinConcerns: z.array(z.string()).refine((value) => value.some((item) => item), {
     message: 'You have to select at least one concern.',
   }),
-  photo: z.instanceof(File, { message: 'A photo is required.' }).refine(file => file.size < 5 * 1024 * 1024, 'Photo must be less than 5MB.'),
+  photoDataUri: z.string({ required_error: 'A photo is required.' }),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -44,17 +43,7 @@ interface Props {
   error: string | null;
 }
 
-const toBase64 = (file: File): Promise<string> =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = reject;
-  });
-
 export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalysisError, isLoading, error }: Props) {
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
-
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -64,14 +53,13 @@ export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalys
 
   async function onSubmit(data: FormValues) {
     onAnalysisStart();
-    const photoDataUri = await toBase64(data.photo);
     
     const questionnaireData = `
       - Skin Type: ${data.skinType}
       - Skin Concerns: ${data.skinConcerns.join(', ')}
     `;
 
-    const result = await generateSkinCareRoutine({ photoDataUri, questionnaireData });
+    const result = await generateSkinCareRoutine({ photoDataUri: data.photoDataUri, questionnaireData });
 
     if (result.success && result.data) {
       onAnalysisComplete(result.data);
@@ -85,7 +73,7 @@ export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalys
       <CardHeader className="bg-primary/5">
         <CardTitle className="font-headline text-3xl">Find Your Perfect Skincare</CardTitle>
         <CardDescription>
-            Tell us about your skin and upload a clear, makeup-free photo of your face.
+            Tell us about your skin and take a clear, makeup-free photo of your face.
         </CardDescription>
       </CardHeader>
       <CardContent className="p-6">
@@ -101,34 +89,12 @@ export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalys
             <div className="grid md:grid-cols-2 gap-8">
                 <FormField
                     control={form.control}
-                    name="photo"
-                    render={({ field: { onChange, value, ...rest } }) => (
+                    name="photoDataUri"
+                    render={({ field }) => (
                         <FormItem>
                         <FormLabel>Facial Photo</FormLabel>
                         <FormControl>
-                            <div className="flex flex-col items-center justify-center w-full">
-                                <label htmlFor="dropzone-file" className="flex flex-col items-center justify-center w-full h-64 border-2 border-dashed rounded-lg cursor-pointer bg-secondary hover:bg-muted">
-                                    {photoPreview ? (
-                                        <Image src={photoPreview} alt="Photo preview" width={256} height={256} className="h-full w-auto object-contain rounded-lg" />
-                                    ) : (
-                                        <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                                            <UploadCloud className="w-8 h-8 mb-4 text-muted-foreground" />
-                                            <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
-                                            <p className="text-xs text-muted-foreground">PNG, JPG or WEBP (MAX. 5MB)</p>
-                                        </div>
-                                    )}
-                                    <Input id="dropzone-file" type="file" className="hidden" accept="image/png, image/jpeg, image/webp"
-                                        onChange={(e) => {
-                                            const file = e.target.files?.[0];
-                                            if (file) {
-                                                onChange(file);
-                                                setPhotoPreview(URL.createObjectURL(file));
-                                            }
-                                        }}
-                                        {...rest}
-                                    />
-                                </label>
-                            </div> 
+                            <WebcamCapture onCapture={field.onChange} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>

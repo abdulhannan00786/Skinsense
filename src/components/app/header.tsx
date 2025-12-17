@@ -1,12 +1,22 @@
-import { Sparkles, User } from 'lucide-react';
+import { Sparkles, User as UserIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import type { Screen } from '@/app/page';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import type { Screen, User } from '@/app/page';
 
 interface HeaderProps {
   onNavigate: (screen: Screen) => void;
+  user: User | null;
 }
 
-export function Header({ onNavigate }: HeaderProps) {
+export function Header({ onNavigate, user }: HeaderProps) {
+  const getInitials = (name: string) => {
+    const names = name.split(' ');
+    if (names.length > 1) {
+      return `${names[0][0]}${names[names.length - 1][0]}`;
+    }
+    return names[0][0];
+  };
+
   return (
     <header className="bg-card/80 backdrop-blur-sm border-b sticky top-0 z-10">
       <div className="container mx-auto px-4">
@@ -20,7 +30,14 @@ export function Header({ onNavigate }: HeaderProps) {
             </h1>
           </button>
           <Button variant="ghost" size="icon" onClick={() => onNavigate('profile')}>
-            <User className="h-5 w-5" />
+            {user ? (
+              <Avatar className="h-8 w-8">
+                <AvatarImage src={user.profilePicture || ''} alt={user.name} />
+                <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+              </Avatar>
+            ) : (
+              <UserIcon className="h-5 w-5" />
+            )}
             <span className="sr-only">Profile</span>
           </Button>
         </div>

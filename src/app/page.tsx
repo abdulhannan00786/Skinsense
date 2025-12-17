@@ -9,11 +9,18 @@ import { UserProfile } from '@/components/app/user-profile';
 
 export type Screen = 'form' | 'result' | 'profile';
 
+export interface User {
+  name: string;
+  email: string;
+  profilePicture: string | null;
+}
+
 export default function Home() {
   const [analysisResult, setAnalysisResult] = useState<AnalyzeSkinAndGenerateRoutineOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [screen, setScreen] = useState<Screen>('form');
+  const [user, setUser] = useState<User | null>(null);
 
   const handleAnalysisComplete = (result: AnalyzeSkinAndGenerateRoutineOutput) => {
     setAnalysisResult(result);
@@ -38,6 +45,22 @@ export default function Home() {
     setError(null);
     setScreen('form');
   };
+  
+  const handleLogin = (loggedInUser: User) => {
+    setUser(loggedInUser);
+    setScreen('form');
+  }
+  
+  const handleLogout = () => {
+    setUser(null);
+    setScreen('form');
+  }
+
+  const handleUpdateProfilePicture = (newPicture: string) => {
+    if (user) {
+      setUser({ ...user, profilePicture: newPicture });
+    }
+  }
 
   const renderScreen = () => {
     switch(screen) {
@@ -58,7 +81,15 @@ export default function Home() {
           </div>
         );
       case 'profile':
-        return <UserProfile onBack={() => setScreen('form')} />;
+        return (
+          <UserProfile
+            user={user}
+            onLogin={handleLogin}
+            onLogout={handleLogout}
+            onUpdateProfilePicture={handleUpdateProfilePicture}
+            onBack={() => setScreen('form')}
+          />
+        );
       default:
         return null;
     }
@@ -66,7 +97,7 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
-      <Header onNavigate={setScreen} />
+      <Header onNavigate={setScreen} user={user} />
       <main className="flex-1 container mx-auto px-4 py-8 md:py-12">
         <div className="max-w-4xl mx-auto">
           {renderScreen()}
