@@ -208,34 +208,38 @@ export function AnalysisResult({ result, onReset }: Props) {
         </CardHeader>
         <CardContent>
             <p className="text-sm font-medium text-muted-foreground mb-4">For your skin:</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {result.productRecommendations.map((product, index) => {
-                    const productImage = getProductImage(product.name);
-                    const shoppingUrl = getShoppingUrl(product.name);
-                    return (
-                        <div key={index} className="flex flex-col text-left gap-4 p-4 rounded-lg border bg-secondary/30 hover:bg-secondary/50 transition-colors group">
-                            <div className="flex items-start gap-4">
-                                <div className="relative w-16 h-16 rounded-md overflow-hidden border bg-secondary shrink-0">
-                                    <Image 
-                                        src={productImage.imageUrl} 
-                                        alt={productImage.description} 
-                                        fill
-                                        sizes="64px"
-                                        className="object-cover"
-                                        data-ai-hint={productImage.imageHint}
-                                    />
+            {result.productRecommendations && result.productRecommendations.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {result.productRecommendations.map((product, index) => {
+                        const productImage = getProductImage(product.name);
+                        const shoppingUrl = getShoppingUrl(product.name);
+                        return (
+                            <div key={index} className="flex flex-col text-left gap-4 p-4 rounded-lg border bg-secondary/30 hover:bg-secondary/50 transition-colors group">
+                                <div className="flex items-start gap-4">
+                                    <div className="relative w-16 h-16 rounded-md overflow-hidden border bg-secondary shrink-0">
+                                        <Image 
+                                            src={productImage.imageUrl} 
+                                            alt={productImage.description} 
+                                            fill
+                                            sizes="64px"
+                                            className="object-cover"
+                                            data-ai-hint={productImage.imageHint}
+                                        />
+                                    </div>
+                                    <p className="text-sm font-medium flex-1">{product.name}</p>
                                 </div>
-                                <p className="text-sm font-medium flex-1">{product.name}</p>
+                                <Button asChild size="sm" className="w-full">
+                                    <Link href={shoppingUrl} target="_blank">
+                                        Buy Now <ExternalLink className="ml-2 h-4 w-4" />
+                                    </Link>
+                                </Button>
                             </div>
-                            <Button asChild size="sm" className="w-full">
-                                <Link href={shoppingUrl} target="_blank">
-                                    Buy Now <ExternalLink className="ml-2 h-4 w-4" />
-                                </Link>
-                            </Button>
-                        </div>
-                    );
-                })}
-            </div>
+                        );
+                    })}
+                </div>
+            ) : (
+                <p className="text-sm text-muted-foreground">No specific product recommendations at this time.</p>
+            )}
 
             {result.hasBeard && result.beardProductRecommendations && result.beardProductRecommendations.length > 0 && (
                 <>
