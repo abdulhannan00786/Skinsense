@@ -3,9 +3,8 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
-import { Camera, RefreshCcw, Check, Video, VideoOff } from 'lucide-react';
+import { Camera, RefreshCcw, Check, VideoOff } from 'lucide-react';
 
 interface WebcamCaptureProps {
   onCapture: (imageDataUrl: string) => void;
@@ -92,7 +91,7 @@ export function WebcamCapture({ onCapture }: WebcamCaptureProps) {
 
       {photo ? (
         <div className="w-full h-full relative">
-          <Image src={photo} alt="Captured photo" layout="fill" objectFit="cover" />
+          <Image src={photo} alt="Captured photo" fill className="object-cover" />
           <div className="absolute inset-0 bg-black/30 flex items-center justify-center gap-4">
             <Button size="icon" variant="secondary" onClick={retakePhoto}>
               <RefreshCcw className="h-5 w-5" />
