@@ -14,6 +14,17 @@ interface Props {
   onReset: () => void;
 }
 
+const BeardIcon = () => (
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 text-yellow-600">
+        <path d="M14 19.5c-2.2 0-4-1.8-4-4V12c0-.6.4-1 1-1h6c.6 0 1 .4 1 1v3.5c0 2.2-1.8 4-4 4z"/>
+        <path d="M14 15.5c-1.1 0-2-.9-2-2V12h4v1.5c0 1.1-.9 2-2 2z"/>
+        <path d="M14 19.5v-1.5"/>
+        <path d="M12 12c-1.7 0-3-1.3-3-3s1.3-3 3-3"/>
+        <path d="M16 12c1.7 0 3-1.3 3-3s-1.3-3-3-3"/>
+        <path d="M12 9c0-1.7 1.3-3 3-3s3 1.3 3 3"/>
+    </svg>
+)
+
 function getProductImage(productName: string): ImagePlaceholder {
     const name = productName.toLowerCase();
     const keywords: { [key: string]: string } = {
@@ -23,6 +34,9 @@ function getProductImage(productName: string): ImagePlaceholder {
       sunscreen: 'sunscreen',
       spf: 'sunscreen',
       serum: 'serum',
+      'beard oil': 'beard-oil',
+      'beard balm': 'beard-balm',
+      'beard wash': 'beard-wash',
     };
   
     for (const keyword in keywords) {
@@ -104,35 +118,84 @@ export function AnalysisResult({ result, onReset }: Props) {
         </Card>
       </div>
 
+      {result.hasBeard && result.beardRoutine && result.beardRoutine.length > 0 && (
+        <Card>
+            <CardHeader>
+                <div className="flex items-center gap-3">
+                    <BeardIcon />
+                    <CardTitle className="font-headline text-2xl">Beard Care Routine</CardTitle>
+                </div>
+            </CardHeader>
+            <CardContent>
+                <ul className="space-y-4">
+                    {result.beardRoutine.map((step, index) => (
+                        <li key={index} className="flex items-start gap-3">
+                            <CheckCircle className="h-5 w-5 text-yellow-600 mt-0.5 shrink-0" />
+                            <span>{step}</span>
+                        </li>
+                    ))}
+                </ul>
+            </CardContent>
+        </Card>
+      )}
+
+
       <Card>
         <CardHeader>
             <div className="flex items-center gap-3">
               <ShoppingBag className="h-6 w-6 text-emerald-500" />
               <CardTitle className="font-headline text-2xl">Product Recommendations</CardTitle>
             </div>
-          <CardDescription>Products tailored to your skin needs. These are suggestions and you should always patch-test new products.</CardDescription>
+          <CardDescription>Products tailored to your skin and beard needs. These are suggestions and you should always patch-test new products.</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {result.productRecommendations.map((product, index) => {
-                const productImage = getProductImage(product);
-                return (
-                    <div key={index} className="flex items-center text-left gap-4 p-3 rounded-lg border bg-secondary/30 hover:bg-secondary/50 transition-colors">
-                        <div className="relative w-20 h-20 rounded-md overflow-hidden border bg-secondary shrink-0">
-                            <Image 
-                                src={productImage.imageUrl} 
-                                alt={productImage.description} 
-                                fill
-                                sizes="80px"
-                                className="object-cover"
-                                data-ai-hint={productImage.imageHint}
-                            />
+            <p className="text-sm font-medium text-muted-foreground mb-4">For your skin:</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                {result.productRecommendations.map((product, index) => {
+                    const productImage = getProductImage(product);
+                    return (
+                        <div key={index} className="flex items-center text-left gap-4 p-3 rounded-lg border bg-secondary/30 hover:bg-secondary/50 transition-colors">
+                            <div className="relative w-20 h-20 rounded-md overflow-hidden border bg-secondary shrink-0">
+                                <Image 
+                                    src={productImage.imageUrl} 
+                                    alt={productImage.description} 
+                                    fill
+                                    sizes="80px"
+                                    className="object-cover"
+                                    data-ai-hint={productImage.imageHint}
+                                />
+                            </div>
+                            <p className="text-sm font-medium">{product}</p>
                         </div>
-                        <p className="text-sm font-medium">{product}</p>
+                    );
+                })}
+            </div>
+
+            {result.hasBeard && result.beardProductRecommendations && result.beardProductRecommendations.length > 0 && (
+                <>
+                    <p className="text-sm font-medium text-muted-foreground my-4 pt-4 border-t">For your beard:</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {result.beardProductRecommendations.map((product, index) => {
+                            const productImage = getProductImage(product);
+                            return (
+                                <div key={index} className="flex items-center text-left gap-4 p-3 rounded-lg border bg-secondary/30 hover:bg-secondary/50 transition-colors">
+                                    <div className="relative w-20 h-20 rounded-md overflow-hidden border bg-secondary shrink-0">
+                                        <Image 
+                                            src={productImage.imageUrl} 
+                                            alt={productImage.description} 
+                                            fill
+                                            sizes="80px"
+                                            className="object-cover"
+                                            data-ai-hint={productImage.imageHint}
+                                        />
+                                    </div>
+                                    <p className="text-sm font-medium">{product}</p>
+                                </div>
+                            );
+                        })}
                     </div>
-                );
-            })}
-          </div>
+                </>
+            )}
         </CardContent>
       </Card>
 

@@ -25,6 +25,24 @@
       "imageHint": "dropper bottle"
     },
     {
+      "id": "beard-oil",
+      "description": "A bottle of beard oil",
+      "imageUrl": "https://images.unsplash.com/photo-1621607512022-6aecc4fed814?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxiZWFyZCUyMG9pbHxlbnwwfHx8fDE3NjYyNzgwODh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "beard oil"
+    },
+    {
+      "id": "beard-balm",
+      "description": "A tin of beard balm",
+      "imageUrl": "https://images.unsplash.com/photo-1632338993099-224424458372?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxiZWFyZCUyMGJhbG18ZW58MHx8fHwxNzY2Mjc4MTEyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "beard balm"
+    },
+    {
+      "id": "beard-wash",
+      "description": "A bottle of beard wash",
+      "imageUrl": "https://images.unsplash.com/photo-1593322695535-c8033bce55a2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxiZWFyZCUyMHdhc2h8ZW58MHx8fHwxNzY2Mjc4MTMyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "beard wash"
+    },
+    {
       "id": "default-product",
       "description": "A generic skincare product",
       "imageUrl": "https://images.unsplash.com/photo-1567721913486-6585f069b332?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxza2luY2FyZSUyMHByb2R1Y3R8ZW58MHx8fHwxNzY1OTU2NTEyfDA&ixlib=rb-4.1.0&q=80&w=1080",

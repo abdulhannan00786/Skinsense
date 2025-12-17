@@ -1,8 +1,8 @@
 'use server';
 /**
- * @fileOverview Analyzes skin type and concerns based on uploaded photo and generates personalized skincare routine recommendations.
+ * @fileOverview Analyzes skin and beard from a photo and generates personalized routine recommendations.
  *
- * - analyzeSkinAndGenerateRoutine - A function that handles the skin analysis and routine generation process.
+ * - analyzeSkinAndGenerateRoutine - A function that handles the analysis and routine generation process.
  * - AnalyzeSkinAndGenerateRoutineInput - The input type for the analyzeSkinAndGenerateRoutine function.
  * - AnalyzeSkinAndGenerateRoutineOutput - The return type for the analyzeSkinAndGenerateRoutine function.
  */
@@ -25,6 +25,9 @@ const AnalyzeSkinAndGenerateRoutineOutputSchema = z.object({
   morningRoutine: z.array(z.string()).describe('A list of steps for the personalized morning skincare routine.'),
   nightRoutine: z.array(z.string()).describe('A list of steps for the personalized night skincare routine.'),
   productRecommendations: z.array(z.string()).describe('Recommended skincare products for the user based on their skin type and concerns.'),
+  hasBeard: z.boolean().describe('Whether the user has a beard.'),
+  beardRoutine: z.array(z.string()).optional().describe('A list of steps for a personalized beard care routine. Only provide if a beard is detected.'),
+  beardProductRecommendations: z.array(z.string()).optional().describe('Recommended beard care products (e.g., beard oil, balm, wash). Only provide if a beard is detected.'),
 });
 export type AnalyzeSkinAndGenerateRoutineOutput = z.infer<typeof AnalyzeSkinAndGenerateRoutineOutputSchema>;
 
@@ -36,13 +39,17 @@ const prompt = ai.definePrompt({
   name: 'analyzeSkinAndGenerateRoutinePrompt',
   input: {schema: AnalyzeSkinAndGenerateRoutineInputSchema},
   output: {schema: AnalyzeSkinAndGenerateRoutineOutputSchema},
-  prompt: `You are an AI skincare expert. Analyze the user's skin type and concerns based on the provided facial photo. Generate personalized morning and night skincare routines and suggest relevant product recommendations.
+  prompt: `You are an AI skincare and grooming expert. Analyze the user's skin type and concerns based on the provided facial photo. Also, determine if the user has a beard.
 
 Facial Photo: {{media url=photoDataUri}}
 
-Based on the photo, determine the user's skin type and any skin concerns such as acne, dryness, oiliness, pigmentation, and aging. Then, generate a personalized morning and night skincare routine with specific steps and suggest skincare products that would be beneficial for their skin type and concerns.
+1.  **Skin Analysis**: Determine the user's skin type and any skin concerns such as acne, dryness, oiliness, pigmentation, and aging.
+2.  **Skincare Routine**: Generate a personalized morning and night skincare routine with specific steps.
+3.  **Skincare Products**: Suggest skincare products beneficial for their skin type and concerns.
+4.  **Beard Analysis**: Check if the user has a beard. Set 'hasBeard' to true or false.
+5.  **Beard Care (if applicable)**: If a beard is detected, provide a simple daily beard care routine and recommend relevant products like beard oil, balm, or wash. If no beard is present, leave 'beardRoutine' and 'beardProductRecommendations' empty.
 
-Output the skin type, skin concerns, morning routine, night routine, and product recommendations in the specified JSON format.`,
+Output the results in the specified JSON format.`,
 });
 
 const analyzeSkinAndGenerateRoutineFlow = ai.defineFlow(
