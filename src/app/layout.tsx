@@ -15,7 +15,7 @@ const dmSerifDisplay = DM_Serif_Display({
 })
 
 export const metadata: Metadata = {
-  title: 'AuraScan - Personalized Skincare Routines',
+  title: 'SkinSense - Personalized Skincare Routines',
   description: 'Your personal AI-powered skincare assistant. Get custom routines and product recommendations based on your skin type and concerns.',
 };
 

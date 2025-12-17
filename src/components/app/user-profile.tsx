@@ -135,7 +135,7 @@ export function UserProfile({ user, onLogin, onLogout, onUpdateProfilePicture, o
             <form onSubmit={handleSignup}>
                 <CardHeader>
                 <CardTitle>Create Account</CardTitle>
-                <CardDescription>Join AuraScan to save your results and track your progress.</CardDescription>
+                <CardDescription>Join SkinSense to save your results and track your progress.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                 <div className="space-y-2">
