@@ -28,12 +28,12 @@ const BeardIcon = () => (
 function getProductImage(productName: string): ImagePlaceholder {
     const name = productName.toLowerCase();
     const keywords: { [key: string]: string } = {
-      cleanser: 'cleanser',
-      moisturizer: 'moisturizer',
-      cream: 'moisturizer',
-      sunscreen: 'sunscreen',
-      spf: 'sunscreen',
-      serum: 'serum',
+      'cleanser': 'cleanser',
+      'moisturizer': 'moisturizer',
+      'cream': 'moisturizer',
+      'sunscreen': 'sunscreen',
+      'spf': 'sunscreen',
+      'serum': 'serum',
       'beard oil': 'beard-oil',
       'beard balm': 'beard-balm',
       'beard wash': 'beard-wash',
