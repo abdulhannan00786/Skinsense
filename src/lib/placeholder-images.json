@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "cleanser",
+      "description": "A bottle of face cleanser",
+      "imageUrl": "https://images.unsplash.com/photo-1615540732559-882b276c6786?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxza2luY2FyZSUyMGJvdHRsZXxlbnwwfHx8fDE3NjU4OTA4NTR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "skincare bottle"
+    },
+    {
+      "id": "moisturizer",
+      "description": "A jar of face moisturizer",
+      "imageUrl": "https://images.unsplash.com/photo-1763503839418-2b45c3d7a3c3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxza2luY2FyZSUyMGphcnxlbnwwfHx8fDE3NjU4OTA4NTR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "skincare jar"
+    },
+    {
+      "id": "sunscreen",
+      "description": "A tube of sunscreen",
+      "imageUrl": "https://images.unsplash.com/photo-1636682173572-7e084388d794?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxzdW5zY3JlZW4lMjB0dWJlfGVufDB8fHx8MTc2NTkwMzkwOHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sunscreen tube"
+    },
+    {
+      "id": "serum",
+      "description": "A dropper bottle of face serum",
+      "imageUrl": "https://images.unsplash.com/photo-1608571424237-381e6b43a2a7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxkcm9wcGVyJTIwYm90dGxlfGVufDB8fHx8MTc2NTg5ODYyM3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "dropper bottle"
+    },
+    {
+      "id": "default-product",
+      "description": "A generic skincare product",
+      "imageUrl": "https://images.unsplash.com/photo-1567721913486-6585f069b332?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxza2luY2FyZSUyMHByb2R1Y3R8ZW58MHx8fHwxNzY1OTU2NTEyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "skincare product"
+    }
+  ]
 }
