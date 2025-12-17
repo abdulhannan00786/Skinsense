@@ -47,11 +47,15 @@ export function WebcamCapture({ onCapture }: WebcamCaptureProps) {
       } catch (error) {
         console.error('Error accessing camera:', error);
         setHasCameraPermission(false);
-        toast({
-          variant: 'destructive',
-          title: 'Camera Access Denied',
-          description: 'Please enable camera permissions in your browser settings.',
-        });
+        if (error instanceof DOMException && error.name === "NotAllowedError") {
+            // No need for a toast here, the UI will show the alert
+        } else {
+            toast({
+              variant: 'destructive',
+              title: 'Camera Error',
+              description: 'Could not access the camera. Please check your device.',
+            });
+        }
       }
     };
 
@@ -93,10 +97,25 @@ export function WebcamCapture({ onCapture }: WebcamCaptureProps) {
     setPhoto(null);
   };
 
-  if (!isClient) {
+  if (!isClient || hasCameraPermission === null) {
     return (
         <div className="w-full aspect-video rounded-lg bg-secondary flex items-center justify-center relative overflow-hidden text-muted-foreground">
             Loading Camera...
+        </div>
+    );
+  }
+
+  if (hasCameraPermission === false) {
+    return (
+        <div className="w-full aspect-video rounded-lg bg-secondary flex items-center justify-center relative overflow-hidden">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center bg-background">
+                <Alert variant="destructive" className="w-auto">
+                    <AlertTitle className="flex items-center gap-2"><VideoOff className="h-5 w-5" />Camera Access Denied</AlertTitle>
+                    <AlertDescription>
+                        Please grant camera permission in your browser settings to use this feature.
+                    </AlertDescription>
+                </Alert>
+            </div>
         </div>
     );
   }
@@ -120,24 +139,12 @@ export function WebcamCapture({ onCapture }: WebcamCaptureProps) {
       ) : (
         <>
             <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline style={{ transform: 'scaleX(-1)' }} />
-            {hasCameraPermission === false && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center bg-black/50">
-                    <Alert variant="destructive" className="w-auto">
-                        <AlertTitle className="flex items-center gap-2"><VideoOff className="h-5 w-5" />Camera Not Available</AlertTitle>
-                        <AlertDescription>
-                            Camera access is required. Please enable it in your browser settings and refresh the page.
-                        </AlertDescription>
-                    </Alert>
-                </div>
-            )}
-            {hasCameraPermission && (
-                <div className="absolute bottom-4">
-                    <Button size="icon" onClick={capturePhoto} className="h-14 w-14 rounded-full">
-                        <Camera className="h-6 w-6" />
-                        <span className="sr-only">Capture Photo</span>
-                    </Button>
-                </div>
-            )}
+            <div className="absolute bottom-4">
+                <Button size="icon" onClick={capturePhoto} className="h-14 w-14 rounded-full">
+                    <Camera className="h-6 w-6" />
+                    <span className="sr-only">Capture Photo</span>
+                </Button>
+            </div>
         </>
       )}
     </div>
