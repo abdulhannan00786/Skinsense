@@ -17,11 +17,15 @@ export async function getSkinAnalysis(formData: FormData): Promise<{ success: bo
         const photoDataUri = `data:${imageFile.type};base64,${imageBuffer.toString("base64")}`;
 
         const result = await analyzeSkinAndGenerateRoutine({ photoDataUri });
+        
+        if (!result) {
+            throw new Error("The AI model returned an empty response. Please try again.");
+        }
 
         return { success: true, data: result };
 
     } catch (error: any) {
-        console.error("Error generating skincare routine:", error);
-        return { success: false, error: error.message || "An unexpected error occurred." };
+        console.error("Error in getSkinAnalysis action:", error);
+        return { success: false, error: error.message || "An unexpected error occurred during the analysis. The AI model may have had an issue with the provided image. Please try again with a different photo." };
     }
 }

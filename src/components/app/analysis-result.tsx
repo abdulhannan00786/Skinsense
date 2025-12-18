@@ -55,7 +55,7 @@ function getShoppingUrl(productName: string): string {
 }
 
 export function AnalysisResult({ result, onReset }: Props) {
-  const { skinType, mainConcerns, severityLevels, skinHealthScore, recommendedIngredients, ingredientsToAvoid, skincareRoutine, productRecommendations, hasBeard, beardRoutine, beardProductRecommendations } = result;
+  const { skinType, mainConcerns, severityLevels, skinHealthScore, recommendedIngredients, ingredientsToAvoid, hasBeard, beardRoutine, beardProductRecommendations, productRecommendations, skincareRoutine } = result;
 
   return (
     <div className="space-y-8">

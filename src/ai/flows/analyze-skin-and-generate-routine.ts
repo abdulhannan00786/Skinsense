@@ -23,7 +23,7 @@ const analyzeAndGeneratePrompt = ai.definePrompt({
   input: {schema: AnalyzeSkinAndGenerateRoutineInputSchema},
   output: {schema: AnalyzeSkinAndGenerateRoutineOutputSchema},
   model: 'googleai/gemini-pro-vision',
-  prompt: `You are an AI dermatology expert. Analyze the uploaded facial image in detail and generate a personalized skincare routine.
+  prompt: `You are an AI dermatology expert. Analyze the uploaded facial image and generate a personalized skincare routine.
 
 Facial Photo: {{media url=photoDataUri}}
 
@@ -38,10 +38,11 @@ Facial Photo: {{media url=photoDataUri}}
 2.  **Beard Analysis**: Check if the user has a beard. Set 'hasBeard' to true or false.
 
 3. **Routine Generation**: Based on the skin analysis, generate a complete skincare routine.
-    - **Skincare Routine**: Generate a personalized morning and night skincare routine with specific steps. For the product recommendations, just provide a few generic product names that fit the routine steps.
-    - **Beard Care (if applicable)**: If 'hasBeard' is true, provide a simple daily beard care routine and recommend a few generic product names (like beard oil, balm, or wash). If no beard is present, leave 'beardRoutine' and 'beardProductRecommendations' empty.
+    - **Skincare Routine**: Generate a personalized morning and night skincare routine with specific steps.
+    - **Beard Care (if applicable)**: If 'hasBeard' is true, provide a simple daily beard care routine.
+    - **Product Recommendations**: Recommend a few generic product names for each step of the skincare and beard routines.
 
-Ensure the analysis and routines are realistic, safe, and dermatology-friendly. Output the results in the specified JSON format. You must ensure all fields in the schema are populated correctly and are not empty.`,
+Ensure the analysis and routines are realistic, safe, and dermatology-friendly. You must ensure all fields in the schema are populated correctly. If a field is not applicable (like beard routine for a user with no beard), provide an empty array.`,
 });
 
 
@@ -54,15 +55,42 @@ const analyzeSkinAndGenerateRoutineFlow = ai.defineFlow(
   async input => {
     const { output } = await analyzeAndGeneratePrompt(input);
     if (!output) {
-      throw new Error('Failed to analyze skin and generate routine.');
+      throw new Error('Failed to analyze skin and generate routine. The AI model returned an empty response.');
     }
-    // Ensure product recommendations are at least an empty array
+    
+    // Ensure skincare routines are at least an empty array
+    if (!output.skincareRoutine) {
+      output.skincareRoutine = {
+        morning: [],
+        night: [],
+      };
+    }
+    if (!output.skincareRoutine.morning) {
+      output.skincareRoutine.morning = [];
+    }
+    if (!output.skincareRoutine.night) {
+      output.skincareRoutine.night = [];
+    }
+
+    // Ensure product recommendations are at least an empty array to prevent downstream errors
     if (!output.productRecommendations) {
         output.productRecommendations = [];
     }
-    if (output.hasBeard && !output.beardProductRecommendations) {
-        output.beardProductRecommendations = [];
+
+    // Handle beard-related fields
+    if (output.hasBeard) {
+        if (!output.beardRoutine) {
+          output.beardRoutine = [];
+        }
+        if (!output.beardProductRecommendations) {
+          output.beardProductRecommendations = [];
+        }
+    } else {
+      // If no beard, ensure beard fields are empty or undefined
+      output.beardRoutine = [];
+      output.beardProductRecommendations = [];
     }
+
     return output;
   }
 );
