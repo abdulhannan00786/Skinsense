@@ -9,19 +9,32 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 interface WebcamCaptureProps {
   onCapture: (imageDataUrl: string) => void;
+  isActive: boolean;
 }
 
-export function WebcamCapture({ onCapture }: WebcamCaptureProps) {
+export function WebcamCapture({ onCapture, isActive }: WebcamCaptureProps) {
   const { toast } = useToast();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [photo, setPhoto] = useState<string | null>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [isCameraOn, setIsCameraOn] = useState(false);
+  const streamRef = useRef<MediaStream | null>(null);
+
+  const stopStream = useCallback(() => {
+    if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+        streamRef.current = null;
+        if(videoRef.current) videoRef.current.srcObject = null;
+        setIsCameraOn(false);
+    }
+  }, []);
 
   const startStream = useCallback(async () => {
+    stopStream(); // Ensure any existing stream is stopped
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        streamRef.current = stream;
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
         }
@@ -32,7 +45,6 @@ export function WebcamCapture({ onCapture }: WebcamCaptureProps) {
         setIsCameraOn(false);
         if (error instanceof DOMException && error.name === 'NotAllowedError') {
           // This is an expected error when the user denies permission.
-          // The UI will show an alert, so no need for a console log or toast.
         } else {
             console.error('Error accessing camera:', error);
             toast({
@@ -50,17 +62,22 @@ export function WebcamCapture({ onCapture }: WebcamCaptureProps) {
             description: 'Your browser does not support camera access.',
         });
     }
-  }, [toast]);
+  }, [toast, stopStream]);
 
   useEffect(() => {
+    if (!isActive) {
+        stopStream();
+    }
+    // This effect should only depend on isActive
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isActive]);
+
+  useEffect(() => {
+    // Cleanup on unmount
     return () => {
-      // Cleanup: stop video stream when component unmounts
-      if (videoRef.current && videoRef.current.srcObject) {
-        const stream = videoRef.current.srcObject as MediaStream;
-        stream.getTracks().forEach(track => track.stop());
-      }
+      stopStream();
     };
-  }, []);
+  }, [stopStream]);
 
   const capturePhoto = useCallback(() => {
     if (videoRef.current) {
@@ -75,18 +92,15 @@ export function WebcamCapture({ onCapture }: WebcamCaptureProps) {
         context.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
         const dataUrl = canvas.toDataURL('image/jpeg');
         setPhoto(dataUrl);
-        setIsCameraOn(false);
-        if (videoRef.current && videoRef.current.srcObject) {
-            const stream = videoRef.current.srcObject as MediaStream;
-            stream.getTracks().forEach(track => track.stop());
-        }
+        stopStream();
       }
     }
-  }, []);
+  }, [stopStream]);
 
   const confirmPhoto = () => {
     if (photo) {
       onCapture(photo);
+      setPhoto(null);
     }
   };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -46,10 +46,15 @@ export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalys
     control: form.control,
     name: 'photoDataUri',
   });
+  
+  const [activeTab, setActiveTab] = useState(isMobile ? 'camera' : 'upload');
 
   const handlePhotoProvided = (photoUri: string) => {
     form.setValue('photoDataUri', photoUri, { shouldValidate: true });
-    form.handleSubmit(onSubmit)();
+    // Trigger submission after state update
+    setTimeout(() => {
+        form.handleSubmit(onSubmit)();
+    }, 0);
   };
 
   async function onSubmit(data: FormValues) {
@@ -122,13 +127,13 @@ export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalys
                     <FormItem>
                         <FormLabel>Provide a clear, makeup-free photo</FormLabel>
                         <FormControl>
-                          <Tabs defaultValue={isMobile ? 'camera' : 'upload'}>
+                          <Tabs value={activeTab} onValueChange={setActiveTab}>
                               <TabsList className="grid w-full grid-cols-2">
                                   <TabsTrigger value="camera"><Camera className="mr-2 h-4 w-4" /> Webcam</TabsTrigger>
                                   <TabsTrigger value="upload"><Upload className="mr-2 h-4 w-4" /> Upload</TabsTrigger>
                               </TabsList>
                               <TabsContent value="camera">
-                                <WebcamCapture onCapture={handlePhotoProvided} />
+                                <WebcamCapture onCapture={handlePhotoProvided} isActive={activeTab === 'camera'} />
                               </TabsContent>
                               <TabsContent value="upload">
                                 <div className="w-full aspect-video rounded-lg bg-secondary flex items-center justify-center relative overflow-hidden border-2 border-dashed hover:border-primary transition-colors">
