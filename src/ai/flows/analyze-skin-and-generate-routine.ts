@@ -38,11 +38,10 @@ Facial Photo: {{media url=photoDataUri}}
 2.  **Beard Analysis**: Check if the user has a beard. Set 'hasBeard' to true or false.
 
 3. **Routine Generation**: Based on the skin analysis, generate a complete skincare routine.
-    - **Skincare Routine**: Generate a personalized morning and night skincare routine with specific steps.
-    - **Skincare Products**: Suggest a wide variety of skincare products beneficial for their skin type and concerns. For each product, provide just its name.
-    - **Beard Care (if applicable)**: If 'hasBeard' is true, provide a simple daily beard care routine and recommend a variety of relevant products like beard oil, balm, or wash. For each product, provide just its name. If no beard is present, leave 'beardRoutine' and 'beardProductRecommendations' empty.
+    - **Skincare Routine**: Generate a personalized morning and night skincare routine with specific steps. For the product recommendations, just provide a few generic product names that fit the routine steps.
+    - **Beard Care (if applicable)**: If 'hasBeard' is true, provide a simple daily beard care routine and recommend a few generic product names (like beard oil, balm, or wash). If no beard is present, leave 'beardRoutine' and 'beardProductRecommendations' empty.
 
-Ensure the analysis, routines, and recommendations are realistic, safe, and dermatology-friendly. Output the results in the specified JSON format. Ensure all fields in the schema are populated correctly.`,
+Ensure the analysis and routines are realistic, safe, and dermatology-friendly. Output the results in the specified JSON format. You must ensure all fields in the schema are populated correctly and are not empty.`,
 });
 
 
@@ -56,6 +55,13 @@ const analyzeSkinAndGenerateRoutineFlow = ai.defineFlow(
     const { output } = await analyzeAndGeneratePrompt(input);
     if (!output) {
       throw new Error('Failed to analyze skin and generate routine.');
+    }
+    // Ensure product recommendations are at least an empty array
+    if (!output.productRecommendations) {
+        output.productRecommendations = [];
+    }
+    if (output.hasBeard && !output.beardProductRecommendations) {
+        output.beardProductRecommendations = [];
     }
     return output;
   }
