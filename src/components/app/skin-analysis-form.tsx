@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -12,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, AlertCircle, Upload, Camera } from 'lucide-react';
+import { Loader2, AlertCircle, Upload, Camera, Sparkles } from 'lucide-react';
 import { WebcamCapture } from './webcam-capture';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from '../ui/input';
@@ -51,8 +52,6 @@ export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalys
 
   const handlePhotoProvided = (photoUri: string) => {
     form.setValue('photoDataUri', photoUri, { shouldValidate: true });
-    // Trigger submission directly via form's submit handler
-    form.handleSubmit(onSubmit)();
   };
 
   async function onSubmit(data: FormValues) {
@@ -98,6 +97,42 @@ export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalys
             </CardContent>
         </Card>
     )
+  }
+
+  if (photoDataUri) {
+    return (
+      <Card className="overflow-hidden border-primary/20 shadow-lg shadow-primary/10 animate-in fade-in-0 slide-in-from-bottom-10 duration-500">
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <CardHeader>
+              <CardTitle className="font-headline text-3xl">Ready for Analysis</CardTitle>
+              <CardDescription>Your photo is loaded. Click the button below to start.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="relative w-full aspect-video rounded-lg overflow-hidden border">
+                <Image src={photoDataUri} alt="Your photo for analysis" fill className="object-cover" />
+              </div>
+              {error && (
+                <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertTitle>Analysis Failed</AlertTitle>
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
+              <div className="flex justify-between items-center pt-4 border-t">
+                  <Button variant="outline" onClick={() => handlePhotoProvided('')}>
+                      Choose a different photo
+                  </Button>
+                  <Button type="submit">
+                      <Sparkles className="mr-2 h-4 w-4" />
+                      Analyze Photo
+                  </Button>
+              </div>
+            </CardContent>
+          </form>
+        </Form>
+      </Card>
+    );
   }
 
   return (
@@ -153,16 +188,11 @@ export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalys
                     </FormItem>
                 )}
             />
-            {error && (
-                <div className="flex justify-end pt-4 border-t">
-                    <Button onClick={() => { form.reset(); onAnalysisError(''); }} type="button" variant="outline">
-                        Try Again
-                    </Button>
-                </div>
-            )}
           </form>
         </Form>
       </CardContent>
     </Card>
   );
 }
+
+    
