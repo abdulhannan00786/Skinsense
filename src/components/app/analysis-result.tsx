@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { Sun, Moon, ShoppingBag, User, CheckCircle, RotateCcw, ExternalLink, Sparkles, ShieldCheck, ShieldOff } from 'lucide-react';
 import type { AnalyzeSkinAndGenerateRoutineOutput } from '@/ai/schemas/skin-analysis';
 import { PlaceHolderImages, type ImagePlaceholder } from '@/lib/placeholder-images';
@@ -27,6 +26,8 @@ const BeardIcon = () => (
 )
 
 function getProductImage(productName: string): ImagePlaceholder {
+    if (!productName) return PlaceHolderImages.find(p => p.id === 'default-product')!;
+    
     const name = productName.toLowerCase();
     const keywords: { [key: string]: string } = {
       'cleanser': 'cleanser',
@@ -50,12 +51,25 @@ function getProductImage(productName: string): ImagePlaceholder {
 }
 
 function getShoppingUrl(productName: string): string {
+  if (!productName) return 'https://www.google.com/search?tbm=shop';
   const encodedProductName = encodeURIComponent(productName);
   return `https://www.google.com/search?q=${encodedProductName}&tbm=shop`;
 }
 
 export function AnalysisResult({ result, onReset }: Props) {
-  const { skinType, mainConcerns, severityLevels, skinHealthScore, recommendedIngredients, ingredientsToAvoid, hasBeard, beardRoutine, beardProductRecommendations, productRecommendations, skincareRoutine } = result;
+  const { 
+    skinType = 'Unknown', 
+    mainConcerns = [], 
+    severityLevels = {}, 
+    skinHealthScore = 0, 
+    recommendedIngredients = [], 
+    ingredientsToAvoid = [], 
+    hasBeard = false, 
+    beardRoutine = [], 
+    beardProductRecommendations = [], 
+    productRecommendations = [], 
+    skincareRoutine = { morning: [], night: [] }
+  } = result || {};
 
   return (
     <div className="space-y-8">
@@ -77,7 +91,7 @@ export function AnalysisResult({ result, onReset }: Props) {
                     <p className="text-sm font-medium text-muted-foreground">Skin Type</p>
                     <Badge variant="secondary" className="text-lg py-1 px-3 bg-primary/10 text-primary border border-primary/20">{skinType}</Badge>
                 </div>
-                {mainConcerns && mainConcerns.length > 0 && (
+                {Array.isArray(mainConcerns) && mainConcerns.length > 0 && (
                     <div>
                         <p className="text-sm font-medium text-muted-foreground">Main Concerns</p>
                         <div className="flex flex-wrap gap-2 mt-1">
@@ -100,7 +114,7 @@ export function AnalysisResult({ result, onReset }: Props) {
                     {Object.entries(severityLevels).map(([concern, level]) => (
                         <div key={concern}>
                             <p className="text-sm font-medium capitalize">{concern}</p>
-                            <Badge variant={level === 'high' ? 'destructive' : level === 'medium' ? 'secondary' : 'default'} className="mt-1 capitalize">{level as string}</Badge>
+                            <Badge variant={level === 'high' ? 'destructive' : level === 'medium' ? 'secondary' : 'outline'} className="mt-1 capitalize">{level as string}</Badge>
                         </div>
                     ))}
                 </div>
@@ -122,7 +136,7 @@ export function AnalysisResult({ result, onReset }: Props) {
                       Recommended Ingredients
                   </h4>
                   <div className="flex flex-wrap gap-2">
-                      {recommendedIngredients && recommendedIngredients.map(ing => <Badge key={ing} variant="outline">{ing}</Badge>)}
+                      {Array.isArray(recommendedIngredients) && recommendedIngredients.map(ing => <Badge key={ing} variant="outline">{ing}</Badge>)}
                   </div>
               </div>
               <div>
@@ -131,7 +145,7 @@ export function AnalysisResult({ result, onReset }: Props) {
                       Ingredients to Avoid
                   </h4>
                   <div className="flex flex-wrap gap-2">
-                      {ingredientsToAvoid && ingredientsToAvoid.map(ing => <Badge key={ing} variant="outline" className="border-rose-400/50 text-rose-400">{ing}</Badge>)}
+                      {Array.isArray(ingredientsToAvoid) && ingredientsToAvoid.map(ing => <Badge key={ing} variant="outline" className="border-rose-400/50 text-rose-400">{ing}</Badge>)}
                   </div>
               </div>
           </CardContent>
@@ -148,7 +162,7 @@ export function AnalysisResult({ result, onReset }: Props) {
             </CardHeader>
             <CardContent>
               <ul className="space-y-4">
-                {skincareRoutine.morning && skincareRoutine.morning.map((step, index) => (
+                {Array.isArray(skincareRoutine.morning) && skincareRoutine.morning.map((step, index) => (
                   <li key={index} className="flex items-start gap-3">
                     <CheckCircle className="h-5 w-5 text-primary mt-0.5 shrink-0" />
                     <span>{step}</span>
@@ -166,7 +180,7 @@ export function AnalysisResult({ result, onReset }: Props) {
             </CardHeader>
             <CardContent>
               <ul className="space-y-4">
-                {skincareRoutine.night && skincareRoutine.night.map((step, index) => (
+                {Array.isArray(skincareRoutine.night) && skincareRoutine.night.map((step, index) => (
                   <li key={index} className="flex items-start gap-3">
                     <CheckCircle className="h-5 w-5 text-primary mt-0.5 shrink-0" />
                     <span>{step}</span>
@@ -178,7 +192,7 @@ export function AnalysisResult({ result, onReset }: Props) {
         </div>
       )}
 
-      {hasBeard && beardRoutine && beardRoutine.length > 0 && (
+      {hasBeard && Array.isArray(beardRoutine) && beardRoutine.length > 0 && (
         <Card>
             <CardHeader>
                 <div className="flex items-center gap-3">
@@ -210,7 +224,7 @@ export function AnalysisResult({ result, onReset }: Props) {
         </CardHeader>
         <CardContent>
             <p className="text-sm font-medium text-muted-foreground mb-4">For your skin:</p>
-            {productRecommendations && productRecommendations.length > 0 ? (
+            {Array.isArray(productRecommendations) && productRecommendations.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {productRecommendations.map((product, index) => {
                         const productImage = getProductImage(product.name);
@@ -243,7 +257,7 @@ export function AnalysisResult({ result, onReset }: Props) {
                 <p className="text-sm text-muted-foreground">No specific product recommendations at this time.</p>
             )}
 
-            {hasBeard && beardProductRecommendations && beardProductRecommendations.length > 0 && (
+            {hasBeard && Array.isArray(beardProductRecommendations) && beardProductRecommendations.length > 0 && (
                 <>
                     <p className="text-sm font-medium text-muted-foreground my-4 pt-4 border-t">For your beard:</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

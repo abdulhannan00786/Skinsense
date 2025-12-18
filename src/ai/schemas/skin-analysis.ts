@@ -40,8 +40,10 @@ export const SkinAnalysisSchema = z.object({
 });
 
 export const RoutineGenerationSchema = z.object({
-  morningRoutine: z.array(z.string()).describe('A list of steps for the personalized morning skincare routine.'),
-  nightRoutine: z.array(z.string()).describe('A list of steps for the personalized night skincare routine.'),
+  skincareRoutine: z.object({
+    morning: z.array(z.string()).describe('A list of steps for the personalized morning skincare routine.'),
+    night: z.array(z.string()).describe('A list of steps for the personalized night skincare routine.'),
+  }).describe('Personalized skincare routine for morning and night.'),
   productRecommendations: z.array(ProductRecommendationSchema).describe('A wide variety of recommended skincare products for the user based on their skin type and concerns.'),
   beardRoutine: z.array(z.string()).optional().describe('A list of steps for a personalized beard care routine. Only provide if a beard is detected.'),
   beardProductRecommendations: z.array(ProductRecommendationSchema).optional().describe('A wide variety of recommended beard care products (e.g., beard oil, balm, wash). Only provide if a beard is detected.'),

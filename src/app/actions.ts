@@ -1,6 +1,3 @@
-
-export const runtime = "nodejs";
-
 "use server";
 
 import { analyzeSkinAndGenerateRoutine } from "@/ai/flows/analyze-skin-and-generate-routine";
