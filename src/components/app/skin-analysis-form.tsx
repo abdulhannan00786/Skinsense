@@ -51,10 +51,8 @@ export function SkinAnalysisForm({ onAnalysisStart, onAnalysisComplete, onAnalys
 
   const handlePhotoProvided = (photoUri: string) => {
     form.setValue('photoDataUri', photoUri, { shouldValidate: true });
-    // Trigger submission after state update
-    setTimeout(() => {
-        form.handleSubmit(onSubmit)();
-    }, 0);
+    // Trigger submission directly via form's submit handler
+    form.handleSubmit(onSubmit)();
   };
 
   async function onSubmit(data: FormValues) {
