@@ -122,7 +122,7 @@ export function AnalysisResult({ result, onReset }: Props) {
                       Recommended Ingredients
                   </h4>
                   <div className="flex flex-wrap gap-2">
-                      {recommendedIngredients.map(ing => <Badge key={ing} variant="outline">{ing}</Badge>)}
+                      {recommendedIngredients && recommendedIngredients.map(ing => <Badge key={ing} variant="outline">{ing}</Badge>)}
                   </div>
               </div>
               <div>
@@ -131,7 +131,7 @@ export function AnalysisResult({ result, onReset }: Props) {
                       Ingredients to Avoid
                   </h4>
                   <div className="flex flex-wrap gap-2">
-                      {ingredientsToAvoid.map(ing => <Badge key={ing} variant="outline" className="border-rose-400/50 text-rose-400">{ing}</Badge>)}
+                      {ingredientsToAvoid && ingredientsToAvoid.map(ing => <Badge key={ing} variant="outline" className="border-rose-400/50 text-rose-400">{ing}</Badge>)}
                   </div>
               </div>
           </CardContent>
@@ -147,7 +147,7 @@ export function AnalysisResult({ result, onReset }: Props) {
           </CardHeader>
           <CardContent>
             <ul className="space-y-4">
-              {result.morningRoutine.map((step, index) => (
+              {result.morningRoutine && result.morningRoutine.map((step, index) => (
                 <li key={index} className="flex items-start gap-3">
                   <CheckCircle className="h-5 w-5 text-primary mt-0.5 shrink-0" />
                   <span>{step}</span>
@@ -165,7 +165,7 @@ export function AnalysisResult({ result, onReset }: Props) {
           </CardHeader>
           <CardContent>
             <ul className="space-y-4">
-              {result.nightRoutine.map((step, index) => (
+              {result.nightRoutine && result.nightRoutine.map((step, index) => (
                 <li key={index} className="flex items-start gap-3">
                   <CheckCircle className="h-5 w-5 text-primary mt-0.5 shrink-0" />
                   <span>{step}</span>
@@ -286,3 +286,5 @@ export function AnalysisResult({ result, onReset }: Props) {
     </div>
   );
 }
+
+    
