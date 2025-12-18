@@ -13,6 +13,8 @@ import {
     type AnalyzeSkinAndGenerateRoutineOutput
 } from '@/ai/schemas/skin-analysis';
 
+// Import z for parsing errors
+import { z } from 'zod';
 
 export async function analyzeSkinAndGenerateRoutine(input: AnalyzeSkinAndGenerateRoutineInput): Promise<AnalyzeSkinAndGenerateRoutineOutput> {
   return analyzeSkinAndGenerateRoutineFlow(input);
@@ -53,16 +55,23 @@ const analyzeSkinAndGenerateRoutineFlow = ai.defineFlow(
     outputSchema: AnalyzeSkinAndGenerateRoutineOutputSchema,
   },
   async input => {
-    const { output } = await analyzeAndGeneratePrompt(input);
-    if (!output) {
+    const { output: rawOutput } = await analyzeAndGeneratePrompt(input);
+    if (!rawOutput) {
       throw new Error('Failed to analyze skin and generate routine. The AI model returned an empty response.');
     }
-    
-    // The prompt instructs the AI to populate all fields according to the schema,
-    // including providing empty arrays for inapplicable optional fields.
-    // Therefore, no further manual reassignments for schema compliance should be needed here,
-    // as Genkit's outputSchema validation handles this.
 
-    return output;
+    try {
+      // Validate the output explicitly using Zod's parse method
+      const validatedOutput = AnalyzeSkinAndGenerateRoutineOutputSchema.parse(rawOutput);
+      return validatedOutput;
+    } catch (validationError) {
+      if (validationError instanceof z.ZodError) {
+        console.error('AI Model output validation failed:', validationError.errors);
+        console.error('Raw AI Model Output:', JSON.stringify(rawOutput, null, 2));
+        throw new Error(`AI Model output schema mismatch: ${validationError.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ')}`);
+      }
+      console.error('Unknown error during AI Model output processing:', validationError);
+      throw new Error('An unexpected error occurred during AI model output processing.');
+    }
   }
 );
