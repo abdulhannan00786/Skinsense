@@ -58,38 +58,10 @@ const analyzeSkinAndGenerateRoutineFlow = ai.defineFlow(
       throw new Error('Failed to analyze skin and generate routine. The AI model returned an empty response.');
     }
     
-    // Ensure skincare routines are at least an empty array
-    if (!output.skincareRoutine) {
-      output.skincareRoutine = {
-        morning: [],
-        night: [],
-      };
-    }
-    if (!output.skincareRoutine.morning) {
-      output.skincareRoutine.morning = [];
-    }
-    if (!output.skincareRoutine.night) {
-      output.skincareRoutine.night = [];
-    }
-
-    // Ensure product recommendations are at least an empty array to prevent downstream errors
-    if (!output.productRecommendations) {
-        output.productRecommendations = [];
-    }
-
-    // Handle beard-related fields
-    if (output.hasBeard) {
-        if (!output.beardRoutine) {
-          output.beardRoutine = [];
-        }
-        if (!output.beardProductRecommendations) {
-          output.beardProductRecommendations = [];
-        }
-    } else {
-      // If no beard, ensure beard fields are empty or undefined
-      output.beardRoutine = [];
-      output.beardProductRecommendations = [];
-    }
+    // The prompt instructs the AI to populate all fields according to the schema,
+    // including providing empty arrays for inapplicable optional fields.
+    // Therefore, no further manual reassignments for schema compliance should be needed here,
+    // as Genkit's outputSchema validation handles this.
 
     return output;
   }
