@@ -1,17 +1,27 @@
-'use server';
 
-import { analyzeSkinAndGenerateRoutine } from '@/ai/flows/analyze-skin-and-generate-routine';
-import type { AnalyzeSkinAndGenerateRoutineInput } from '@/ai/schemas/skin-analysis';
+export const runtime = "nodejs";
 
-export async function generateSkinCareRoutine(input: AnalyzeSkinAndGenerateRoutineInput) {
-  try {
-    const result = await analyzeSkinAndGenerateRoutine(input);
-    if (!result) {
-        return { success: false, error: 'The AI model returned an empty response. Please try a different photo.' };
+"use server";
+
+import { analyzeSkinAndGenerateRoutine } from "@/ai/flows/analyze-skin-and-generate-routine";
+import type { AnalyzeSkinAndGenerateRoutineOutput } from "@/ai/schemas/skin-analysis";
+
+export async function getSkinAnalysis(formData: FormData): Promise<{ success: boolean; data?: AnalyzeSkinAndGenerateRoutineOutput; error?: string; }> {
+    try {
+        const imageFile = formData.get("image") as File | null;
+        if (!imageFile) {
+            throw new Error("No image provided.");
+        }
+
+        const imageBuffer = Buffer.from(await imageFile.arrayBuffer());
+        const photoDataUri = `data:${imageFile.type};base64,${imageBuffer.toString("base64")}`;
+
+        const result = await analyzeSkinAndGenerateRoutine({ photoDataUri });
+
+        return { success: true, data: result };
+
+    } catch (error: any) {
+        console.error("Error generating skincare routine:", error);
+        return { success: false, error: error.message || "An unexpected error occurred." };
     }
-    return { success: true, data: result };
-  } catch (e: any) {
-    console.error('Error in generateSkinCareRoutine:', e);
-    return { success: false, error: 'An unexpected error occurred during the analysis. The AI model may have had an issue with the provided image. Please try again with a different photo.' };
-  }
 }

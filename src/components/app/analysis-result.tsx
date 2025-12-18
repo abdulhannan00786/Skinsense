@@ -55,7 +55,7 @@ function getShoppingUrl(productName: string): string {
 }
 
 export function AnalysisResult({ result, onReset }: Props) {
-  const { skinType, mainConcerns, severityLevels, skinHealthScore, recommendedIngredients, ingredientsToAvoid } = result;
+  const { skinType, mainConcerns, severityLevels, skinHealthScore, recommendedIngredients, ingredientsToAvoid, skincareRoutine, productRecommendations, hasBeard, beardRoutine, beardProductRecommendations } = result;
 
   return (
     <div className="space-y-8">
@@ -95,12 +95,12 @@ export function AnalysisResult({ result, onReset }: Props) {
                     </div>
                 </div>
             </div>
-            {severityLevels && (
+            {severityLevels && Object.keys(severityLevels).length > 0 && (
                 <div className="grid md:grid-cols-3 gap-4 pt-4 border-t">
                     {Object.entries(severityLevels).map(([concern, level]) => (
                         <div key={concern}>
                             <p className="text-sm font-medium capitalize">{concern}</p>
-                            <Badge variant={level === 'high' ? 'destructive' : level === 'medium' ? 'secondary' : 'default'} className="mt-1 capitalize">{level}</Badge>
+                            <Badge variant={level === 'high' ? 'destructive' : level === 'medium' ? 'secondary' : 'default'} className="mt-1 capitalize">{level as string}</Badge>
                         </div>
                     ))}
                 </div>
@@ -137,46 +137,48 @@ export function AnalysisResult({ result, onReset }: Props) {
           </CardContent>
       </Card>
 
-      <div className="grid md:grid-cols-2 gap-8">
-        <Card className="bg-card/50">
-          <CardHeader>
-            <div className="flex items-center gap-3">
-              <Sun className="h-6 w-6 text-amber-500" />
-              <CardTitle className="font-headline text-2xl">Morning Routine</CardTitle>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-4">
-              {result.morningRoutine && result.morningRoutine.map((step, index) => (
-                <li key={index} className="flex items-start gap-3">
-                  <CheckCircle className="h-5 w-5 text-primary mt-0.5 shrink-0" />
-                  <span>{step}</span>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-        <Card className="bg-card/50">
-          <CardHeader>
-            <div className="flex items-center gap-3">
-              <Moon className="h-6 w-6 text-indigo-400" />
-              <CardTitle className="font-headline text-2xl">Night Routine</CardTitle>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-4">
-              {result.nightRoutine && result.nightRoutine.map((step, index) => (
-                <li key={index} className="flex items-start gap-3">
-                  <CheckCircle className="h-5 w-5 text-primary mt-0.5 shrink-0" />
-                  <span>{step}</span>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-      </div>
+      {skincareRoutine && (
+        <div className="grid md:grid-cols-2 gap-8">
+          <Card className="bg-card/50">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <Sun className="h-6 w-6 text-amber-500" />
+                <CardTitle className="font-headline text-2xl">Morning Routine</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <ul className="space-y-4">
+                {skincareRoutine.morning && skincareRoutine.morning.map((step, index) => (
+                  <li key={index} className="flex items-start gap-3">
+                    <CheckCircle className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+          <Card className="bg-card/50">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <Moon className="h-6 w-6 text-indigo-400" />
+                <CardTitle className="font-headline text-2xl">Night Routine</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <ul className="space-y-4">
+                {skincareRoutine.night && skincareRoutine.night.map((step, index) => (
+                  <li key={index} className="flex items-start gap-3">
+                    <CheckCircle className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
-      {result.hasBeard && result.beardRoutine && result.beardRoutine.length > 0 && (
+      {hasBeard && beardRoutine && beardRoutine.length > 0 && (
         <Card>
             <CardHeader>
                 <div className="flex items-center gap-3">
@@ -186,7 +188,7 @@ export function AnalysisResult({ result, onReset }: Props) {
             </CardHeader>
             <CardContent>
                 <ul className="space-y-4">
-                    {result.beardRoutine.map((step, index) => (
+                    {beardRoutine.map((step, index) => (
                         <li key={index} className="flex items-start gap-3">
                             <CheckCircle className="h-5 w-5 text-yellow-600 mt-0.5 shrink-0" />
                             <span>{step}</span>
@@ -208,9 +210,9 @@ export function AnalysisResult({ result, onReset }: Props) {
         </CardHeader>
         <CardContent>
             <p className="text-sm font-medium text-muted-foreground mb-4">For your skin:</p>
-            {result.productRecommendations && result.productRecommendations.length > 0 ? (
+            {productRecommendations && productRecommendations.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {result.productRecommendations.map((product, index) => {
+                    {productRecommendations.map((product, index) => {
                         const productImage = getProductImage(product.name);
                         const shoppingUrl = getShoppingUrl(product.name);
                         return (
@@ -241,11 +243,11 @@ export function AnalysisResult({ result, onReset }: Props) {
                 <p className="text-sm text-muted-foreground">No specific product recommendations at this time.</p>
             )}
 
-            {result.hasBeard && result.beardProductRecommendations && result.beardProductRecommendations.length > 0 && (
+            {hasBeard && beardProductRecommendations && beardProductRecommendations.length > 0 && (
                 <>
                     <p className="text-sm font-medium text-muted-foreground my-4 pt-4 border-t">For your beard:</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {result.beardProductRecommendations.map((product, index) => {
+                        {beardProductRecommendations.map((product, index) => {
                             const productImage = getProductImage(product.name);
                             const shoppingUrl = getShoppingUrl(product.name);
                             return (
