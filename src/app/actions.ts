@@ -11,8 +11,7 @@ export async function generateSkinCareRoutine(input: AnalyzeSkinAndGenerateRouti
     }
     return { success: true, data: result };
   } catch (e: any) {
-    console.error(e);
-    // It's better to return a generic error message to the user
+    console.error('Error in generateSkinCareRoutine:', e);
     return { success: false, error: 'An unexpected error occurred during the analysis. The AI model may have had an issue with the provided image. Please try again with a different photo.' };
   }
 }

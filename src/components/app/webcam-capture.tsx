@@ -16,51 +16,51 @@ export function WebcamCapture({ onCapture }: WebcamCaptureProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [photo, setPhoto] = useState<string | null>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
-  const [stream, setStream] = useState<MediaStream | null>(null);
+  const [isCameraOn, setIsCameraOn] = useState(false);
 
-  const getCameraPermission = useCallback(async () => {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setHasCameraPermission(false);
-      toast({
-        variant: 'destructive',
-        title: 'Camera Not Supported',
-        description: 'Your browser does not support camera access.',
-      });
-      return;
-    }
-
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-      setHasCameraPermission(true);
-      setStream(stream);
-    } catch (error) {
-      setHasCameraPermission(false);
-      if (error instanceof DOMException && error.name === "NotAllowedError") {
+  const startStream = useCallback(async () => {
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+        setHasCameraPermission(true);
+        setIsCameraOn(true);
+      } catch (error) {
+        console.error('Error accessing camera:', error);
+        setHasCameraPermission(false);
+        setIsCameraOn(false);
+        if (error instanceof DOMException && error.name === "NotAllowedError") {
           // This is an expected error when the user denies permission.
           // The UI will show an alert, so no need for a console log or toast.
-      } else {
-          console.error('Error accessing camera:', error);
-          toast({
-            variant: 'destructive',
-            title: 'Camera Error',
-            description: 'Could not access the camera. Please check your device.',
-          });
+        } else {
+            toast({
+              variant: 'destructive',
+              title: 'Camera Error',
+              description: 'Could not access the camera. Please check your device.',
+            });
+        }
       }
+    } else {
+        setHasCameraPermission(false);
+        toast({
+            variant: 'destructive',
+            title: 'Camera Not Supported',
+            description: 'Your browser does not support camera access.',
+        });
     }
   }, [toast]);
 
   useEffect(() => {
-    if (stream && videoRef.current) {
-      videoRef.current.srcObject = stream;
-    }
-
     return () => {
-      // Cleanup: stop video stream when component unmounts or stream changes
-      if (stream) {
+      // Cleanup: stop video stream when component unmounts
+      if (videoRef.current && videoRef.current.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
         stream.getTracks().forEach(track => track.stop());
       }
     };
-  }, [stream]);
+  }, []);
 
   const capturePhoto = useCallback(() => {
     if (videoRef.current) {
@@ -75,6 +75,11 @@ export function WebcamCapture({ onCapture }: WebcamCaptureProps) {
         context.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
         const dataUrl = canvas.toDataURL('image/jpeg');
         setPhoto(dataUrl);
+        setIsCameraOn(false);
+        if (videoRef.current && videoRef.current.srcObject) {
+            const stream = videoRef.current.srcObject as MediaStream;
+            stream.getTracks().forEach(track => track.stop());
+        }
       }
     }
   }, []);
@@ -87,6 +92,7 @@ export function WebcamCapture({ onCapture }: WebcamCaptureProps) {
 
   const retakePhoto = () => {
     setPhoto(null);
+    startStream();
   };
   
   if (photo) {
@@ -109,7 +115,7 @@ export function WebcamCapture({ onCapture }: WebcamCaptureProps) {
     );
   }
 
-  if (hasCameraPermission === true) {
+  if (isCameraOn) {
     return (
         <div className="w-full aspect-video rounded-lg bg-secondary flex items-center justify-center relative overflow-hidden">
             <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline style={{ transform: 'scaleX(-1)' }} />
@@ -139,7 +145,7 @@ export function WebcamCapture({ onCapture }: WebcamCaptureProps) {
                     <p className="text-sm text-muted-foreground">Allow access to your camera to take a photo for analysis.</p>
                 </div>
             )}
-            <Button onClick={getCameraPermission}>
+            <Button onClick={startStream}>
                 <Camera className="mr-2 h-4 w-4" />
                 Allow Camera Access
             </Button>
