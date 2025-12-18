@@ -39,8 +39,8 @@ Facial Photo: {{media url=photoDataUri}}
 
 3. **Routine Generation**: Based on the skin analysis, generate a complete skincare routine.
     - **Skincare Routine**: Generate a personalized morning and night skincare routine with specific steps.
-    - **Skincare Products**: Suggest a wide variety of skincare products beneficial for their skin type and concerns. For each product, provide its name and a direct purchase URL.
-    - **Beard Care (if applicable)**: If 'hasBeard' is true, provide a simple daily beard care routine and recommend a variety of relevant products like beard oil, balm, or wash. For each product, provide its name and a direct purchase URL. If no beard is present, leave 'beardRoutine' and 'beardProductRecommendations' empty.
+    - **Skincare Products**: Suggest a wide variety of skincare products beneficial for their skin type and concerns. For each product, provide just its name.
+    - **Beard Care (if applicable)**: If 'hasBeard' is true, provide a simple daily beard care routine and recommend a variety of relevant products like beard oil, balm, or wash. For each product, provide just its name. If no beard is present, leave 'beardRoutine' and 'beardProductRecommendations' empty.
 
 Ensure the analysis, routines, and recommendations are realistic, safe, and dermatology-friendly. Output the results in the specified JSON format. Ensure all fields in the schema are populated correctly.`,
 });

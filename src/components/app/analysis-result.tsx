@@ -286,5 +286,3 @@ export function AnalysisResult({ result, onReset }: Props) {
     </div>
   );
 }
-
-    

@@ -11,7 +11,6 @@ export type AnalyzeSkinAndGenerateRoutineInput = z.infer<typeof AnalyzeSkinAndGe
 
 const ProductRecommendationSchema = z.object({
   name: z.string().describe('The name of the recommended product.'),
-  purchaseUrl: z.string().url().describe('A direct URL to purchase the product.'),
 });
 
 const SkinMetricsSchema = z.object({
