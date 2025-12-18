@@ -28,13 +28,13 @@ export function WebcamCapture({ onCapture }: WebcamCaptureProps) {
         setHasCameraPermission(true);
         setIsCameraOn(true);
       } catch (error) {
-        console.error('Error accessing camera:', error);
         setHasCameraPermission(false);
         setIsCameraOn(false);
-        if (error instanceof DOMException && error.name === "NotAllowedError") {
+        if (error instanceof DOMException && error.name === 'NotAllowedError') {
           // This is an expected error when the user denies permission.
           // The UI will show an alert, so no need for a console log or toast.
         } else {
+            console.error('Error accessing camera:', error);
             toast({
               variant: 'destructive',
               title: 'Camera Error',
