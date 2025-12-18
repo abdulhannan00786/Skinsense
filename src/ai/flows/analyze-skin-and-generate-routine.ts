@@ -22,6 +22,7 @@ const analyzeAndGeneratePrompt = ai.definePrompt({
   name: 'analyzeAndGeneratePrompt',
   input: {schema: AnalyzeSkinAndGenerateRoutineInputSchema},
   output: {schema: AnalyzeSkinAndGenerateRoutineOutputSchema},
+  model: 'googleai/gemini-pro-vision',
   prompt: `You are an AI dermatology expert. Analyze the uploaded facial image in detail and generate a personalized skincare routine.
 
 Facial Photo: {{media url=photoDataUri}}
